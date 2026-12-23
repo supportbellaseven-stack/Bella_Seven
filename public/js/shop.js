@@ -629,8 +629,9 @@ async function loadShopPromoBanners() {
     section.style.display = "block";
 
     if (typeof Swiper !== "undefined") {
-      new Swiper(".promoBannerSwiper", {
+      const shopBannerSwiper = new Swiper(".promoBannerSwiper", {
         loop: banners.length > 1,
+        autoHeight: true,
         speed: 900,
         autoplay:
           banners.length > 1
@@ -643,6 +644,14 @@ async function loadShopPromoBanners() {
           el: ".promoBannerSwiper .swiper-pagination",
           clickable: true,
         },
+      });
+
+      list.querySelectorAll("img").forEach((imgEl) => {
+        if (!imgEl.complete) {
+          imgEl.addEventListener("load", () => {
+            shopBannerSwiper.updateAutoHeight(0);
+          }, { once: true });
+        }
       });
     }
   } catch (err) {

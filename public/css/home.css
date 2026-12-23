@@ -3193,7 +3193,7 @@ transform:translateY(-50%) scale(1.15);
 
 .promoBannerSwiper {
   width: 100%;
-  height: clamp(340px, 34vw, 500px);
+  height: auto;
   border-radius: 0;
   overflow: hidden;
   box-shadow: 0 10px 28px rgba(7, 18, 16, 0.12);
@@ -3201,12 +3201,13 @@ transform:translateY(-50%) scale(1.15);
   border-bottom: 1px solid rgba(201, 169, 110, 0.28);
   border-left: none;
   border-right: none;
+  background: #071210;
 }
 
 .promo-banner-slide {
   position: relative;
   width: 100%;
-  height: 100% !important;
+  height: auto !important;
   background: #071210;
   overflow: hidden;
 }
@@ -3217,8 +3218,9 @@ transform:translateY(-50%) scale(1.15);
 
 .promo-banner-img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
   display: block;
 }
 
@@ -3289,7 +3291,7 @@ transform:translateY(-50%) scale(1.15);
 
 @media (max-width: 1024px) {
   .promoBannerSwiper {
-    height: clamp(250px, 36vw, 340px);
+    height: auto;
   }
 
   .promo-banner-content {
@@ -3298,7 +3300,7 @@ transform:translateY(-50%) scale(1.15);
   }
 
   .promo-banner-content h2 {
-    font-size: 32px;
+    font-size: 30px;
   }
 }
 
@@ -3309,44 +3311,28 @@ transform:translateY(-50%) scale(1.15);
   }
 
   .promoBannerSwiper {
-    height: clamp(195px, 44vw, 240px);
+    height: auto;
+  }
+
+  .promoBannerSwiper .swiper-pagination {
+    bottom: 6px;
+  }
+
+  .promoBannerSwiper .swiper-pagination-bullet {
+    width: 6px;
+    height: 6px;
+    margin: 0 3px !important;
   }
 
   .promo-banner-content {
-    left: 20px;
-    right: 20px;
+    left: 16px;
+    right: 16px;
     max-width: none;
   }
 
   .promo-banner-content h2 {
-    font-size: 23px;
-    margin-bottom: 6px;
-  }
-
-  .promo-banner-content p {
-    font-size: 12.5px;
-    margin-bottom: 12px;
-  }
-
-  .promo-banner-btn {
-    padding: 8px 18px;
-    font-size: 12.5px;
-  }
-}
-
-@media (max-width: 480px) {
-  .promoBannerSwiper {
-    height: clamp(165px, 48vw, 200px);
-  }
-
-  .promo-banner-content {
-    left: 14px;
-    right: 14px;
-  }
-
-  .promo-banner-content h2 {
-    font-size: 19px;
-    margin-bottom: 4px;
+    font-size: 20px;
+    margin-bottom: 5px;
   }
 
   .promo-banner-content p {
@@ -3355,8 +3341,34 @@ transform:translateY(-50%) scale(1.15);
   }
 
   .promo-banner-btn {
-    padding: 7px 14px;
+    padding: 7px 15px;
     font-size: 11.5px;
+  }
+}
+
+@media (max-width: 480px) {
+  .promoBannerSwiper {
+    height: auto;
+  }
+
+  .promo-banner-content {
+    left: 12px;
+    right: 12px;
+  }
+
+  .promo-banner-content h2 {
+    font-size: 16px;
+    margin-bottom: 3px;
+  }
+
+  .promo-banner-content p {
+    font-size: 10.5px;
+    margin-bottom: 7px;
+  }
+
+  .promo-banner-btn {
+    padding: 5px 12px;
+    font-size: 10.5px;
   }
 }
 

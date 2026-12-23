@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Database backups (contains sensitive customer data)
+bellaSeven-backup.json
+*-backup.json
+
+# User uploads
+uploads/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

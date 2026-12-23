@@ -98,16 +98,16 @@ body {
 }
 
 .shop-promo-banner-section {
-  margin-top: 108px;
+  margin-top: 106px;
   margin-bottom: 0;
 }
 
 .shop-promo-banner-section .promoBannerSwiper {
-  height: 360px;
+  height: auto;
 }
 
 .shop-cat-strip-wrap.no-banner-offset {
-  margin-top: 108px;
+  margin-top: 106px;
 }
 
 /* QUICK CATEGORY PILL STRIP */
@@ -571,7 +571,7 @@ body {
   }
 
   .shop-promo-banner-section .promoBannerSwiper {
-    height: 260px;
+    height: auto;
   }
 
   .shop-hero {
@@ -617,7 +617,7 @@ body {
   }
 
   .shop-promo-banner-section .promoBannerSwiper {
-    height: 220px;
+    height: auto;
   }
 
   .shop-hero {

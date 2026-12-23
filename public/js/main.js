@@ -497,8 +497,9 @@ async function loadPromoBanners() {
 
     section.style.display = "block";
 
-    new Swiper(".promoBannerSwiper", {
+    const bannerSwiper = new Swiper(".promoBannerSwiper", {
       loop: banners.length > 1,
+      autoHeight: true,
       speed: 900,
       autoplay:
         banners.length > 1
@@ -511,6 +512,14 @@ async function loadPromoBanners() {
         el: ".promoBannerSwiper .swiper-pagination",
         clickable: true,
       },
+    });
+
+    list.querySelectorAll("img").forEach((imgEl) => {
+      if (!imgEl.complete) {
+        imgEl.addEventListener("load", () => {
+          bannerSwiper.updateAutoHeight(0);
+        }, { once: true });
+      }
     });
   } catch (err) {
     console.error("Failed to load promo banners:", err);
