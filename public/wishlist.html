@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Wishlist — Bella Seven</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="css/global.css" />
+    <link rel="stylesheet" href="css/navbar.css?v=20261223b" />
+    <link rel="stylesheet" href="css/wishlist.css?v=20261223a" />
+    <link rel="stylesheet" href="css/product-card.css?v=20261204c" />
+    <link rel="stylesheet" href="css/our-collection-strip.css?v=20261204c" />
+  </head>
+
+  <body>
+    <main class="wl-page">
+      <!-- Top navigation bar / breadcrumb -->
+      <div class="wl-top-row">
+        <button
+          type="button"
+          id="backToProductBtn"
+          class="wl-back-btn"
+          onclick="goBackToPreviousPage()"
+        >
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Back</span>
+        </button>
+
+        <nav class="wl-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span class="wl-bread-sep">/</span>
+          <span aria-current="page">Wishlist</span>
+        </nav>
+      </div>
+
+      <!-- Luxury Editorial Header -->
+      <header class="wl-hero">
+        <span class="wl-eyebrow">CURATED FOR YOU</span>
+        <h1 class="wl-title">My Wishlist</h1>
+        <div class="wl-divider" aria-hidden="true">
+          <span></span>
+          <i class="wl-diamond"></i>
+          <span></span>
+        </div>
+        <p class="wl-subtitle">
+          Your saved Bella Seven favourites — compare, revisit, and add to your
+          bag whenever you are ready.
+        </p>
+      </header>
+
+      <!-- Summary & Quick Actions Toolbar (shown when wishlist has items) -->
+      <section id="wlToolbar" class="wl-toolbar" style="display: none">
+        <div class="wl-summary">
+          <span id="wlCountText" class="wl-count-pill">0 Saved Pieces</span>
+          <span class="wl-meta-dot" aria-hidden="true">•</span>
+          <span id="wlTotalValue" class="wl-total-text">Est. Total: ₹0</span>
+        </div>
+
+        <div class="wl-toolbar-actions">
+          <button
+            type="button"
+            id="wlClearBtn"
+            class="wl-btn-ghost"
+            onclick="openClearConfirm()"
+          >
+            <i class="fa-regular fa-trash-can"></i>
+            <span>Clear All</span>
+          </button>
+
+          <button
+            type="button"
+            id="wlMoveAllBtn"
+            class="wl-btn-primary"
+            onclick="moveAllToCart()"
+          >
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span>Move All to Cart</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Wishlist Grid / Empty State -->
+      <section class="wl-grid-section" aria-live="polite">
+        <div id="wishlistContainer" class="wl-grid"></div>
+      </section>
+
+      <!-- Brand Trust Strip -->
+      <section class="wl-trust-strip" aria-label="Bella Seven Promises">
+        <div class="wl-trust-item">
+          <i class="fa-solid fa-gem"></i>
+          <div>
+            <strong>Handcrafted Quality</strong>
+            <span>Timeless anti-tarnish &amp; fine finishes</span>
+          </div>
+        </div>
+        <div class="wl-trust-item">
+          <i class="fa-solid fa-truck-fast"></i>
+          <div>
+            <strong>Insured Delivery</strong>
+            <span>Safe doorstep shipping across India</span>
+          </div>
+        </div>
+        <div class="wl-trust-item">
+          <i class="fa-solid fa-rotate-left"></i>
+          <div>
+            <strong>Easy Returns</strong>
+            <span>Hassle-free 7-day support</span>
+          </div>
+        </div>
+        <div class="wl-trust-item">
+          <i class="fa-solid fa-shield-halved"></i>
+          <div>
+            <strong>Secure Checkout</strong>
+            <span>100% protected payments</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recommended Collection Strip -->
+      <section id="ourCollectionSection"></section>
+    </main>
+
+    <!-- Sleek Clear-Wishlist Confirmation Modal -->
+    <div
+      id="wlConfirmModal"
+      class="wl-modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="wlConfirmTitle"
+      aria-hidden="true"
+    >
+      <div class="wl-modal-card">
+        <div class="wl-modal-icon">
+          <i class="fa-regular fa-heart"></i>
+        </div>
+        <h2 id="wlConfirmTitle">Clear your wishlist?</h2>
+        <p>
+          All saved pieces will be removed from your wishlist. You can always
+          save them again while browsing.
+        </p>
+        <div class="wl-modal-actions">
+          <button
+            type="button"
+            class="wl-modal-cancel"
+            onclick="closeClearConfirm()"
+          >
+            Keep Items
+          </button>
+          <button
+            type="button"
+            class="wl-modal-confirm"
+            onclick="confirmClearWishlist()"
+          >
+            Clear Wishlist
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="wlToast" class="wl-toast" role="status" aria-live="polite"></div>
+
+    <script src="/js/store-header.js?v=20261223b"></script>
+    <script src="js/header-actions.js?v=20261223b"></script>
+    <script src="js/back-navigation.js"></script>
+    <script src="/js/product-card.js?v=20261204c"></script>
+    <script src="js/our-collection-strip.js?v=20261204c"></script>
+    <script src="js/wishlist.js?v=20261223a"></script>
+    <script src="/js/store-footer.js?v=20261203a"></script>
+  </body>
+</html>

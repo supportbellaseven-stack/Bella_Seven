@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Profile | Bella Seven Jewellery</title>
+
+    <script>
+      if (!localStorage.getItem("userToken")) {
+        window.location.href = "/pages/login.html";
+      }
+    </script>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/css/global.css" />
+    <link rel="stylesheet" href="/css/navbar.css?v=20261223b" />
+    <link rel="stylesheet" href="/css/home.css" />
+    <link rel="stylesheet" href="/css/profile.css" />
+  </head>
+
+  <body>
+    <div id="toast"></div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <a href="/" class="logo" aria-label="Bella Seven Home">
+        <img
+          src="/images/logo/bella logo ( social media ).png"
+          alt="Bella Seven"
+          class="logo-img"
+        />
+      </a>
+
+      <div class="menu-toggle" onclick="toggleMenu(event)">☰</div>
+      <div id="overlay" onclick="closeMenu()"></div>
+
+      <div class="header-right-actions">
+        <div class="header-search-wrap" id="headerSearchWrap">
+          <div class="header-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input
+              type="text"
+              id="headerSearchInput"
+              placeholder="Search jewellery..."
+              autocomplete="off"
+            />
+            <button
+              type="button"
+              id="headerSearchClear"
+              class="header-search-clear"
+              aria-label="Clear search"
+            >
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            id="headerSearchToggle"
+            class="header-icon-btn"
+            aria-label="Search"
+            title="Search"
+          >
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
+
+          <div
+            class="header-search-dropdown"
+            id="headerSearchDropdown"
+          ></div>
+        </div>
+
+        <a
+          href="/"
+          class="header-icon-btn"
+          aria-label="Home"
+          title="Back to Home"
+        >
+          <i class="fa-solid fa-house"></i>
+        </a>
+
+        <a
+          href="/pages/profile.html"
+          id="headerProfileBtn"
+          class="header-profile-btn"
+          title="My Profile"
+        >
+          <i class="fa-regular fa-user"></i>
+        </a>
+      </div>
+
+      <!-- SIDEBAR -->
+      <div class="sidebar" id="sidebar">
+        <span class="close-btn" onclick="closeMenu()">
+          <i class="fa-solid fa-xmark"></i>
+        </span>
+
+        <div id="authArea"></div>
+        <hr class="sidebar-divider" />
+
+        <a href="/" data-page="home">
+          <i class="fa-solid fa-house"></i>
+          Home
+        </a>
+
+        <a href="/shop.html" data-page="shop">
+          <i class="fa-solid fa-store"></i>
+          Shop
+        </a>
+
+        <a href="/pages/profile.html" data-page="my profile" class="active">
+          <i class="fa-solid fa-user"></i>
+          My Profile
+        </a>
+
+        <a href="/wishlist.html" data-page="wishlist">
+          <i class="fa-solid fa-heart"></i>
+          Wishlist
+          <span id="wishlistBadge" class="menu-badge">0</span>
+        </a>
+
+        <a href="/cart.html" data-page="cart">
+          <i class="fa-solid fa-cart-shopping"></i>
+          Cart
+          <span id="cartBadge" class="menu-badge">0</span>
+        </a>
+
+        <a href="/pages/my-orders.html" data-page="my orders">
+          <i class="fa-solid fa-box"></i>
+          My Orders
+        </a>
+
+        <a href="/contact.html" data-page="contact us">
+          <i class="fa-solid fa-phone"></i>
+          Contact Us
+        </a>
+
+        <a href="/pages/about.html" data-page="about us">
+          <i class="fa-solid fa-circle-info"></i>
+          About Us
+        </a>
+
+        <hr class="sidebar-divider" />
+
+        <div id="authActionArea"></div>
+      </div>
+    </nav>
+
+    <main class="profile-main">
+      <section class="profile-hero-card">
+        <div class="profile-hero-left">
+          <div class="profile-avatar-circle" id="avatarInitials">B</div>
+          <div>
+            <p class="profile-eyebrow">BELLA SEVEN ACCOUNT</p>
+            <h1 id="heroUserName">My Profile</h1>
+            <p class="profile-hero-email" id="heroUserEmail">Loading...</p>
+          </div>
+        </div>
+
+        <div class="profile-quick-links">
+          <a href="/pages/my-orders.html" class="profile-quick-btn">
+            My Orders
+          </a>
+          <a href="/shop.html" class="profile-quick-btn">Shop Collection</a>
+        </div>
+      </section>
+
+      <div class="profile-grid">
+        <!-- EDIT PROFILE FORM -->
+        <section class="profile-card">
+          <h2>Edit Profile</h2>
+          <p class="profile-card-sub">
+            Update your personal details and saved delivery information.
+          </p>
+
+          <form id="profileForm">
+            <div class="profile-field">
+              <label for="profileName">Full Name</label>
+              <input
+                type="text"
+                id="profileName"
+                placeholder="Your full name"
+                required
+              />
+            </div>
+
+            <div class="profile-field">
+              <label for="profileEmail">Email Address</label>
+              <input type="email" id="profileEmail" readonly />
+            </div>
+
+            <div class="profile-field">
+              <label for="profilePhone">Phone Number</label>
+              <input
+                type="tel"
+                id="profilePhone"
+                placeholder="10-digit mobile number"
+              />
+            </div>
+
+            <div class="profile-form-row">
+              <div class="profile-field">
+                <label for="profileHouseNumber">House / Flat No.</label>
+                <input
+                  type="text"
+                  id="profileHouseNumber"
+                  placeholder="House no., flat or building"
+                />
+              </div>
+
+              <div class="profile-field">
+                <label for="profileLandmark">Landmark (Optional)</label>
+                <input
+                  type="text"
+                  id="profileLandmark"
+                  placeholder="Nearby shop, school or landmark"
+                />
+              </div>
+            </div>
+
+            <div class="profile-field">
+              <label for="profileStreet">Street / Road / Area</label>
+              <input
+                type="text"
+                id="profileStreet"
+                placeholder="Street, road or nearby area"
+              />
+            </div>
+
+            <div class="profile-field">
+              <label for="profileAddress">Additional Address Instructions</label>
+              <textarea
+                id="profileAddress"
+                rows="2"
+                placeholder="Any extra delivery details..."
+              ></textarea>
+            </div>
+
+            <div class="profile-form-row">
+              <div class="profile-field">
+                <label for="profileCity">City</label>
+                <input type="text" id="profileCity" placeholder="City" />
+              </div>
+
+              <div class="profile-field">
+                <label for="profilePincode">Pincode</label>
+                <input
+                  type="text"
+                  id="profilePincode"
+                  placeholder="6-digit pincode"
+                  maxlength="6"
+                />
+              </div>
+            </div>
+
+            <button type="submit" id="saveProfileBtn" class="profile-save-btn">
+              Save Profile Changes
+            </button>
+          </form>
+        </section>
+
+        <!-- CHANGE PASSWORD CARD -->
+        <section class="profile-card">
+          <h2>Account Security</h2>
+          <p class="profile-card-sub">
+            Change your password or sign out from this device.
+          </p>
+
+          <form id="passwordForm">
+            <div class="profile-field">
+              <label for="currentPassword">Current Password</label>
+              <input
+                type="password"
+                id="currentPassword"
+                placeholder="Enter current password"
+                required
+              />
+            </div>
+
+            <div class="profile-field">
+              <label for="newPassword">New Password</label>
+              <input
+                type="password"
+                id="newPassword"
+                placeholder="Minimum 8 characters"
+                minlength="8"
+                required
+              />
+            </div>
+
+            <div class="profile-field">
+              <label for="confirmPassword">Confirm New Password</label>
+              <input
+                type="password"
+                id="confirmPassword"
+                placeholder="Re-enter new password"
+                minlength="8"
+                required
+              />
+            </div>
+
+            <button
+              type="submit"
+              id="changePasswordBtn"
+              class="profile-save-btn"
+            >
+              Update Password
+            </button>
+          </form>
+
+          <button
+            type="button"
+            class="profile-logout-btn"
+            onclick="logout()"
+          >
+            Logout from Account
+          </button>
+        </section>
+      </div>
+    </main>
+
+    <!-- FLOATING BUTTONS -->
+    <div class="floating-icons">
+      <a
+        href="https://wa.me/919571779375?text=Hi%20Bella%20Seven%20I%20want%20to%20know%20about%20your%20jewellery%20collection"
+        target="_blank"
+        class="floating-btn whatsapp-btn"
+      >
+        <i class="fab fa-whatsapp"></i>
+      </a>
+
+      <a href="/wishlist.html" class="floating-btn wishlist-btn">
+        <i class="far fa-heart"></i>
+        <span id="wishlistCount">0</span>
+      </a>
+
+      <a href="/cart.html" class="floating-btn cart-floating-btn">
+        <i class="fas fa-shopping-cart"></i>
+        <span id="cartCount">0</span>
+      </a>
+    </div>
+
+    <script>
+      const userToken = localStorage.getItem("userToken");
+
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 3000);
+      }
+
+      function toggleMenu(e) {
+        if (e) e.stopPropagation();
+        document.getElementById("sidebar")?.classList.toggle("active");
+        document.getElementById("overlay")?.classList.toggle("active");
+      }
+
+      function closeMenu() {
+        document.getElementById("sidebar")?.classList.remove("active");
+        document.getElementById("overlay")?.classList.remove("active");
+      }
+
+      function logout() {
+        localStorage.removeItem("user");
+        localStorage.removeItem("userToken");
+        window.location.href = "/pages/login.html";
+      }
+
+      function renderSidebarAndCounts() {
+        const user = JSON.parse(localStorage.getItem("user") || "null");
+        const authArea = document.getElementById("authArea");
+        const authActionArea = document.getElementById("authActionArea");
+
+        if (authArea) {
+          authArea.innerHTML = `
+            <div class="${user ? "user-profile" : "guest-profile"}">
+              <div class="user-avatar"><i class="fa-solid fa-user"></i></div>
+              <div class="user-details">
+                <h3>${user?.name || "Bella User"}</h3>
+                <p>${user?.email || user?.phone || ""}</p>
+              </div>
+            </div>
+          `;
+        }
+
+        if (authActionArea) {
+          authActionArea.innerHTML = `
+            <a href="#" onclick="logout(); return false;">
+              <i class="fa-solid fa-right-from-bracket"></i>
+              Logout
+            </a>
+          `;
+        }
+
+        const cart = JSON.parse(localStorage.getItem("cart")) || [];
+        const wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+        const totalQty = cart.reduce(
+          (sum, item) => sum + Number(item.qty || item.quantity || 1),
+          0
+        );
+
+        const cartCount = document.getElementById("cartCount");
+        if (cartCount) cartCount.textContent = totalQty;
+        const cartBadge = document.getElementById("cartBadge");
+        if (cartBadge) cartBadge.textContent = totalQty;
+        const wishlistBadge = document.getElementById("wishlistBadge");
+        if (wishlistBadge) wishlistBadge.textContent = wishlist.length;
+      }
+
+      function populateProfile(user) {
+        const name = user.name || "";
+        const email = user.email || "";
+        const contactDisplay = email || user.phone || "";
+
+        document.getElementById("heroUserName").textContent =
+          name || "Bella User";
+        document.getElementById("heroUserEmail").textContent = contactDisplay;
+        document.getElementById("avatarInitials").textContent = (
+          name.trim().charAt(0) ||
+          contactDisplay.trim().charAt(0) ||
+          "B"
+        ).toUpperCase();
+
+        document.getElementById("profileName").value = name;
+        document.getElementById("profileEmail").value = email;
+        document.getElementById("profilePhone").value = user.phone || "";
+        document.getElementById("profileHouseNumber").value =
+          user.houseNumber || "";
+        document.getElementById("profileStreet").value = user.street || "";
+        document.getElementById("profileLandmark").value = user.landmark || "";
+        document.getElementById("profileAddress").value = user.address || "";
+        document.getElementById("profileCity").value = user.city || "";
+        document.getElementById("profilePincode").value = user.pincode || "";
+      }
+
+      function saveUserToLocalStorage(u) {
+        localStorage.setItem(
+          "user",
+          JSON.stringify({
+            _id: u._id,
+            name: u.name,
+            phone: u.phone || "",
+            email: u.email || "",
+            houseNumber: u.houseNumber || "",
+            street: u.street || "",
+            landmark: u.landmark || "",
+            address: u.address || "",
+            city: u.city || "",
+            pincode: u.pincode || "",
+          })
+        );
+      }
+
+      async function loadProfile() {
+        try {
+          const res = await fetch("/api/auth/profile", {
+            headers: {
+              Authorization: `Bearer ${userToken}`,
+            },
+          });
+
+          if (res.status === 401 || res.status === 403) {
+            logout();
+            return;
+          }
+
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            throw new Error(data.message || "Unable to load profile");
+          }
+
+          populateProfile(data.user);
+          saveUserToLocalStorage(data.user);
+          renderSidebarAndCounts();
+        } catch (err) {
+          console.error("Load profile error:", err);
+          showToast(err.message || "Could not load profile");
+        }
+      }
+
+      document
+        .getElementById("profileForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const btn = document.getElementById("saveProfileBtn");
+          btn.disabled = true;
+          btn.textContent = "Saving...";
+
+          try {
+            const payload = {
+              name: document.getElementById("profileName").value.trim(),
+              phone: document.getElementById("profilePhone").value.trim(),
+              houseNumber: document
+                .getElementById("profileHouseNumber")
+                .value.trim(),
+              street: document.getElementById("profileStreet").value.trim(),
+              landmark: document.getElementById("profileLandmark").value.trim(),
+              address: document.getElementById("profileAddress").value.trim(),
+              city: document.getElementById("profileCity").value.trim(),
+              pincode: document.getElementById("profilePincode").value.trim(),
+            };
+
+            const res = await fetch("/api/auth/profile", {
+              method: "PUT",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${userToken}`,
+              },
+              body: JSON.stringify(payload),
+            });
+
+            if (res.status === 401 || res.status === 403) {
+              logout();
+              return;
+            }
+
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+              throw new Error(data.message || "Failed to update profile");
+            }
+
+            populateProfile(data.user);
+            saveUserToLocalStorage(data.user);
+            renderSidebarAndCounts();
+            showToast("Profile updated successfully!");
+          } catch (err) {
+            console.error("Update profile error:", err);
+            showToast(err.message || "Could not update profile");
+          } finally {
+            btn.disabled = false;
+            btn.textContent = "Save Profile Changes";
+          }
+        });
+
+      document
+        .getElementById("passwordForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const currentPassword =
+            document.getElementById("currentPassword").value;
+          const newPassword = document.getElementById("newPassword").value;
+          const confirmPassword =
+            document.getElementById("confirmPassword").value;
+
+          if (newPassword !== confirmPassword) {
+            showToast("New passwords do not match");
+            return;
+          }
+
+          const btn = document.getElementById("changePasswordBtn");
+          btn.disabled = true;
+          btn.textContent = "Updating...";
+
+          try {
+            const res = await fetch("/api/auth/profile", {
+              method: "PUT",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${userToken}`,
+              },
+              body: JSON.stringify({ currentPassword, newPassword }),
+            });
+
+            if (res.status === 401 || res.status === 403) {
+              logout();
+              return;
+            }
+
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+              throw new Error(data.message || "Password update failed");
+            }
+
+            e.target.reset();
+            showToast("Password updated successfully!");
+          } catch (err) {
+            console.error("Password update error:", err);
+            showToast(err.message || "Could not update password");
+          } finally {
+            btn.disabled = false;
+            btn.textContent = "Update Password";
+          }
+        });
+
+      renderSidebarAndCounts();
+      loadProfile();
+    </script>
+    <script src="/js/store-header.js?v=20261223b"></script>
+    <script src="/js/header-actions.js?v=20261223b"></script>
+    <script src="/js/store-footer.js?v=20261203a"></script>
+  </body>
+</html>
+

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Admin Login | Bella Seven</title>
+    <link rel="stylesheet" href="../css/admin-login.css" />
+  </head>
+  <body>
+    <div class="login-wrapper">
+      <div class="login-card">
+        <h2>Admin Login</h2>
+        <p class="subtitle">Bella Seven Control Panel</p>
+
+        <form id="adminLoginForm">
+          <div class="input-group">
+            <label>Username</label>
+            <input
+              type="text"
+              id="username"
+              placeholder="Enter admin username"
+              required
+            />
+          </div>
+
+          <div class="input-group">
+            <label>Password</label>
+            <input
+              type="password"
+              id="password"
+              placeholder="Enter password"
+              required
+            />
+          </div>
+
+          <button type="submit">Login</button>
+
+          <p id="msg" class="error"></p>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      document
+        .getElementById("adminLoginForm")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const username = document.getElementById("username").value;
+          const password = document.getElementById("password").value;
+
+          const res = await fetch("/api/admin/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password }),
+          });
+
+          const data = await res.json();
+
+          if (data.success) {
+            localStorage.setItem("adminLoggedIn", "true");
+            localStorage.setItem("adminToken", data.token);
+
+            window.location.href = "/admin-pages/dashboard.html";
+          } else {
+            document.getElementById("msg").innerText =
+              "Invalid admin credentials";
+          }
+        });
+    </script>
+  </body>
+</html>

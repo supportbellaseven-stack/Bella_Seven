@@ -1,0 +1,1356 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap');
+
+/* =========================================================
+   BELLA SEVEN — MY ORDERS
+   Premium Luxury Customer Order Page
+========================================================= */
+
+:root{
+    --green:#0f2a25;
+    --green-dark:#09201c;
+    --green-soft:#173b33;
+
+    --gold:#d4af37;
+    --gold-light:#f4dc8b;
+    --gold-soft:#f8efd2;
+
+    --cream:#f8f6f1;
+    --white:#ffffff;
+
+    --text:#202522;
+    --muted:#777b78;
+
+    --border:rgba(15,42,37,.10);
+
+    --shadow:
+        0 18px 50px rgba(15,42,37,.08);
+
+    --shadow-hover:
+        0 25px 65px rgba(15,42,37,.14);
+}
+
+
+/* =========================================================
+   RESET
+========================================================= */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    font-family:"Poppins",sans-serif;
+    background:
+        radial-gradient(
+            circle at 15% 10%,
+            rgba(212,175,55,.06),
+            transparent 30%
+        ),
+        linear-gradient(
+            180deg,
+            #f7f5f0 0%,
+            #f4f2ed 100%
+        );
+
+    color:var(--text);
+    min-height:100vh;
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.orders-header{
+
+    position:sticky;
+    top:0;
+    z-index:100;
+
+    height:76px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--green-dark),
+            var(--green)
+        );
+
+    color:#fff;
+
+    border-bottom:1px solid rgba(212,175,55,.35);
+
+    box-shadow:
+        0 10px 30px rgba(0,0,0,.16);
+}
+
+.orders-header::after{
+
+    content:"";
+
+    position:absolute;
+
+    left:50%;
+    bottom:0;
+
+    width:90px;
+    height:2px;
+
+    transform:translateX(-50%);
+
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            var(--gold),
+            transparent
+        );
+}
+
+.orders-header h1{
+
+    font-family:"Playfair Display",serif;
+
+    font-size:32px;
+    font-weight:600;
+
+    letter-spacing:.3px;
+
+    color:#fff;
+}
+
+.back-btn{
+
+    position:absolute;
+
+    left:24px;
+
+    width:42px;
+    height:42px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    border-radius:50%;
+
+    color:#fff;
+
+    font-size:22px;
+
+    text-decoration:none;
+
+    background:rgba(255,255,255,.08);
+
+    border:1px solid rgba(255,255,255,.12);
+
+    transition:.3s ease;
+}
+
+.back-btn:hover{
+
+    color:var(--gold-light);
+
+    border-color:rgba(212,175,55,.5);
+
+    background:rgba(212,175,55,.10);
+
+    transform:translateX(-2px);
+}
+
+
+/* =========================================================
+   MAIN SECTION
+========================================================= */
+
+.orders-section{
+
+    width:min(1180px,92%);
+
+    margin:48px auto 70px;
+}
+
+
+/* =========================================================
+   ORDER CARD
+========================================================= */
+
+.order-card{
+
+    position:relative;
+
+    display:grid;
+
+    grid-template-columns:
+        140px
+        minmax(0,1fr)
+        auto;
+
+    align-items:center;
+
+    gap:28px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,.98),
+            rgba(252,250,246,.98)
+        );
+
+    border:1px solid rgba(212,175,55,.10);
+
+    border-radius:24px;
+
+    padding:25px 28px;
+
+    margin-bottom:26px;
+
+    box-shadow:var(--shadow);
+
+    overflow:hidden;
+
+    transition:
+        transform .35s ease,
+        box-shadow .35s ease,
+        border-color .35s ease;
+}
+
+
+/* Luxury gold edge */
+
+.order-card::before{
+
+    content:"";
+
+    position:absolute;
+
+    left:0;
+    top:22px;
+    bottom:22px;
+
+    width:3px;
+
+    border-radius:0 4px 4px 0;
+
+    background:
+        linear-gradient(
+            180deg,
+            transparent,
+            var(--gold),
+            transparent
+        );
+
+    opacity:.75;
+}
+
+.order-card:hover{
+
+    transform:translateY(-4px);
+
+    box-shadow:var(--shadow-hover);
+
+    border-color:rgba(212,175,55,.25);
+}
+
+
+/* =========================================================
+   PRODUCT IMAGE
+========================================================= */
+
+.order-card img{
+
+    width:140px;
+    height:140px;
+
+    object-fit:cover;
+
+    border-radius:18px;
+
+    border:1px solid rgba(15,42,37,.08);
+
+    background:#f5f3ee;
+
+    box-shadow:
+        0 8px 22px rgba(0,0,0,.08);
+
+    transition:
+        transform .4s ease,
+        box-shadow .4s ease;
+}
+
+.order-card:hover img{
+
+    transform:scale(1.035);
+
+    box-shadow:
+        0 12px 30px rgba(0,0,0,.12);
+}
+
+
+/* =========================================================
+   ORDER INFO
+========================================================= */
+
+.order-info{
+
+    min-width:0;
+
+    text-align:left;
+}
+
+.order-info h3{
+
+    font-family:"Playfair Display",serif;
+
+    font-size:27px;
+    line-height:1.2;
+
+    color:var(--green);
+
+    margin-bottom:12px;
+
+    font-weight:600;
+}
+
+.order-info p{
+
+    color:var(--muted);
+
+    font-size:14px;
+
+    line-height:1.7;
+
+    margin-bottom:5px;
+}
+
+
+/* =========================================================
+   ORDER ID
+========================================================= */
+
+.order-info p:first-of-type{
+
+    color:#777;
+
+    font-size:13px;
+
+    letter-spacing:.15px;
+}
+
+
+/* =========================================================
+   PRICE / TOTAL
+========================================================= */
+
+.order-info strong{
+
+    color:var(--green);
+
+    font-weight:600;
+}
+
+
+/* =========================================================
+   PRODUCT SECTION
+========================================================= */
+
+.order-product{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:22px;
+
+    padding:18px 0;
+
+    margin-bottom:18px;
+
+    border-top:1px solid rgba(15,42,37,.08);
+
+    border-bottom:1px solid rgba(15,42,37,.08);
+}
+
+.order-product img{
+
+    width:120px;
+    height:120px;
+
+    flex:0 0 120px;
+
+    object-fit:cover;
+
+    border-radius:17px;
+
+    border:1px solid rgba(212,175,55,.18);
+
+    background:#f7f5ef;
+
+    transition:.35s ease;
+}
+
+.order-card:hover .order-product img{
+
+    transform:scale(1.035);
+}
+
+.product-info{
+
+    flex:1;
+
+    min-width:0;
+}
+
+.product-info h4{
+
+    font-family:"Playfair Display",serif;
+
+    font-size:21px;
+
+    color:var(--green);
+
+    margin-bottom:8px;
+
+    font-weight:600;
+}
+
+.product-info p{
+
+    margin:6px 0;
+
+    font-size:14px;
+
+    color:#666;
+}
+
+.product-info strong{
+
+    color:var(--green);
+}
+
+
+/* =========================================================
+   PAYMENT
+========================================================= */
+
+.payment-info{
+
+    margin-top:14px;
+
+    padding-top:13px;
+
+    border-top:1px solid rgba(212,175,55,.22);
+}
+
+.payment-row{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    gap:15px;
+
+    margin:8px 0;
+
+    font-size:14px;
+}
+
+.payment-label{
+
+    color:#777;
+
+    font-weight:500;
+}
+
+.payment-value{
+
+    color:var(--green);
+
+    font-weight:600;
+
+    text-align:right;
+}
+
+
+/* =========================================================
+   PAYMENT STATUS
+========================================================= */
+
+.payment-status{
+
+    display:inline-flex;
+
+    align-items:center;
+    justify-content:center;
+
+    gap:7px;
+
+    padding:6px 13px;
+
+    border-radius:999px;
+
+    font-size:12px;
+
+    font-weight:600;
+
+    border:1px solid transparent;
+
+    white-space:nowrap;
+}
+
+.payment-status.pending{
+
+    background:#fff6dc;
+
+    color:#9b6a00;
+
+    border-color:#ead49a;
+}
+
+.payment-status.paid{
+
+    background:#e8f7ef;
+
+    color:#087a45;
+
+    border-color:#bde5cf;
+}
+
+.payment-status.failed{
+
+    background:#ffebeb;
+
+    color:#c62828;
+
+    border-color:#f2c1c1;
+}
+
+
+/* =========================================================
+   ORDER STATUS
+========================================================= */
+
+.status{
+
+    display:inline-flex;
+
+    align-items:center;
+    justify-content:center;
+
+    padding:7px 15px;
+
+    margin-top:10px;
+
+    border-radius:999px;
+
+    font-size:12px;
+
+    font-weight:600;
+
+    letter-spacing:.2px;
+
+    border:1px solid transparent;
+
+    white-space:nowrap;
+}
+
+.status.placed{
+
+    background:#fff5d9;
+    color:#a57600;
+
+    border-color:#ead69b;
+}
+
+.status.processing{
+
+    background:#fff0dc;
+    color:#b86a00;
+
+    border-color:#efd0a1;
+}
+
+.status.shipped{
+
+    background:#e8f0fb;
+    color:#2860a8;
+
+    border-color:#c7d9ef;
+}
+
+.status.delivered{
+
+    background:#e8f7ef;
+    color:#087a45;
+
+    border-color:#bde5cf;
+}
+
+.status.cancelled{
+
+    background:#ffebeb;
+    color:#c62828;
+
+    border-color:#f2c1c1;
+}
+
+
+/* =========================================================
+   BUTTON
+========================================================= */
+
+.order-card button{
+
+    min-width:132px;
+
+    padding:13px 24px;
+
+    border:1px solid rgba(212,175,55,.45);
+
+    border-radius:999px;
+
+    cursor:pointer;
+
+    font-family:"Poppins",sans-serif;
+
+    font-size:13px;
+
+    font-weight:600;
+
+    color:#171b18;
+
+    background:
+        linear-gradient(
+            135deg,
+            #d4af37,
+            #f3d878
+        );
+
+    box-shadow:
+        0 8px 20px rgba(212,175,55,.18);
+
+    transition:
+        transform .3s ease,
+        box-shadow .3s ease,
+        background .3s ease;
+}
+
+.order-card button:hover{
+
+    transform:translateY(-2px);
+
+    background:
+        linear-gradient(
+            135deg,
+            #e0bc43,
+            #f7e296
+        );
+
+    box-shadow:
+        0 12px 26px rgba(212,175,55,.25);
+}
+
+.order-card button:active{
+
+    transform:translateY(0);
+}
+
+
+/* =========================================================
+   EMPTY ORDERS
+========================================================= */
+
+.empty-orders{
+
+    text-align:center;
+
+    padding:80px 20px;
+}
+
+.empty-orders img{
+
+    width:300px;
+    max-width:88%;
+
+    margin-bottom:25px;
+}
+
+.empty-orders h2{
+
+    font-family:"Playfair Display",serif;
+
+    font-size:36px;
+
+    color:var(--green);
+
+    margin-bottom:12px;
+}
+
+.empty-orders p{
+
+    max-width:520px;
+
+    margin:0 auto 30px;
+
+    color:#707572;
+
+    line-height:1.8;
+
+    font-size:14px;
+}
+
+.shop-btn{
+
+    display:inline-flex;
+
+    align-items:center;
+    justify-content:center;
+
+    padding:14px 34px;
+
+    border-radius:999px;
+
+    text-decoration:none;
+
+    font-weight:600;
+
+    color:#fff;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--green),
+            #17473c
+        );
+
+    box-shadow:
+        0 10px 25px rgba(15,42,37,.18);
+
+    transition:.3s ease;
+}
+
+.shop-btn:hover{
+
+    color:#111;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--gold),
+            var(--gold-light)
+        );
+
+    transform:translateY(-2px);
+}
+
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media(max-width:900px){
+
+    .orders-section{
+
+        width:94%;
+
+        margin-top:35px;
+    }
+
+    .order-card{
+
+        grid-template-columns:
+            115px
+            minmax(0,1fr)
+            auto;
+
+        gap:20px;
+
+        padding:20px;
+    }
+
+    .order-card img{
+
+        width:115px;
+        height:115px;
+    }
+
+    .order-info h3{
+
+        font-size:24px;
+    }
+
+    .order-card button{
+
+        min-width:115px;
+
+        padding:12px 18px;
+    }
+}
+
+
+/* =========================================================
+   MOBILE — PREMIUM ORDER CARD
+========================================================= */
+
+@media (max-width: 768px){
+
+    .orders-header{
+        height:68px;
+        padding:0 55px;
+    }
+
+    .orders-header h1{
+        font-size:24px;
+        line-height:1;
+        white-space:nowrap;
+    }
+
+    .back-btn{
+        left:12px;
+        width:40px;
+        height:40px;
+        font-size:19px;
+    }
+
+    .orders-section{
+        width:92%;
+        margin:24px auto 45px;
+    }
+
+
+    /* ==============================
+       ORDER CARD
+    ============================== */
+
+    .order-card{
+
+        display:grid;
+
+        grid-template-columns:92px minmax(0,1fr);
+
+        align-items:start;
+
+        gap:16px;
+
+        padding:17px;
+
+        margin-bottom:18px;
+
+        border-radius:20px;
+
+        text-align:left;
+
+        overflow:hidden;
+    }
+
+
+    /* ==============================
+       GOLD SIDE ACCENT
+    ============================== */
+
+    .order-card::before{
+
+        top:16px;
+        bottom:16px;
+
+        width:3px;
+    }
+
+
+    /* ==============================
+       PRODUCT IMAGE
+    ============================== */
+
+    .order-card > img{
+
+        grid-column:1;
+
+        width:92px;
+        height:92px;
+
+        object-fit:cover;
+
+        border-radius:14px;
+
+        margin:0;
+
+        box-shadow:
+            0 7px 18px rgba(0,0,0,.10);
+    }
+
+
+    .order-card:hover > img{
+        transform:none;
+    }
+
+
+    /* ==============================
+       ORDER INFORMATION
+    ============================== */
+
+    .order-info{
+
+        grid-column:2;
+
+        width:100%;
+
+        min-width:0;
+
+        padding:0;
+    }
+
+    .order-info h3{
+
+        font-size:20px;
+
+        line-height:1.25;
+
+        margin:0 0 8px;
+
+        color:var(--green);
+    }
+
+    .order-info p{
+
+        font-size:12px;
+
+        line-height:1.55;
+
+        margin-bottom:3px;
+
+        word-break:break-word;
+    }
+
+
+    /* ==============================
+       ORDER ID
+    ============================== */
+
+    .order-info p:first-of-type{
+
+        font-size:11px;
+
+        color:#858985;
+
+        white-space:nowrap;
+
+        overflow:hidden;
+
+        text-overflow:ellipsis;
+    }
+
+
+    /* ==============================
+       PAYMENT
+    ============================== */
+
+    .payment-info{
+
+        grid-column:1 / -1;
+
+        margin-top:2px;
+
+        padding-top:12px;
+
+        border-top:1px solid rgba(212,175,55,.20);
+    }
+
+    .payment-row{
+
+        display:flex;
+
+        justify-content:space-between;
+
+        align-items:center;
+
+        gap:10px;
+
+        margin:7px 0;
+
+        font-size:12px;
+    }
+
+    .payment-label{
+        color:#858985;
+    }
+
+    .payment-value{
+
+        font-size:12px;
+
+        text-align:right;
+
+        color:var(--green);
+    }
+
+
+    /* ==============================
+       STATUS
+    ============================== */
+
+    .status{
+
+        display:inline-flex;
+
+        margin-top:7px;
+
+        padding:6px 12px;
+
+        font-size:11px;
+
+        line-height:1;
+
+        border-radius:999px;
+    }
+
+
+    /* ==============================
+       VIEW DETAILS BUTTON
+    ============================== */
+
+    .order-card > button{
+
+        grid-column:1 / -1;
+
+        width:100%;
+
+        min-width:0;
+
+        margin-top:2px;
+
+        padding:12px 18px;
+
+        border-radius:999px;
+
+        font-size:12px;
+
+        box-shadow:
+            0 7px 18px rgba(212,175,55,.16);
+    }
+
+    .order-card > button:hover{
+        transform:none;
+    }
+
+
+    /* ==============================
+       ORDER PRODUCT SECTION
+    ============================== */
+
+    .order-product{
+
+        flex-direction:row;
+
+        align-items:center;
+
+        gap:13px;
+
+        padding:13px 0;
+
+        margin-bottom:12px;
+    }
+
+    .order-product img{
+
+        width:82px;
+        height:82px;
+
+        flex:0 0 82px;
+
+        border-radius:13px;
+    }
+
+    .product-info h4{
+
+        font-size:17px;
+
+        line-height:1.25;
+
+        margin-bottom:5px;
+    }
+
+    .product-info p{
+
+        font-size:12px;
+
+        margin:3px 0;
+    }
+
+
+    /* ==============================
+       EMPTY ORDERS
+    ============================== */
+
+    .empty-orders{
+
+        padding:55px 15px;
+    }
+
+    .empty-orders img{
+
+        width:200px;
+
+        max-width:80%;
+    }
+
+    .empty-orders h2{
+
+        font-size:28px;
+    }
+
+    .empty-orders p{
+
+        font-size:13px;
+
+        line-height:1.7;
+    }
+
+}
+
+
+/* =========================================================
+   SMALL MOBILE — 430px
+========================================================= */
+
+@media (max-width:430px){
+
+    .orders-header{
+
+        height:64px;
+
+        padding:0 48px;
+    }
+
+    .orders-header h1{
+
+        font-size:21px;
+
+        letter-spacing:.1px;
+    }
+
+    .back-btn{
+
+        left:9px;
+
+        width:38px;
+        height:38px;
+
+        font-size:18px;
+    }
+
+
+    .orders-section{
+
+        width:93%;
+
+        margin:20px auto 40px;
+    }
+
+
+    .order-card{
+
+        grid-template-columns:78px minmax(0,1fr);
+
+        gap:13px;
+
+        padding:14px;
+
+        border-radius:18px;
+
+        margin-bottom:16px;
+    }
+
+
+    .order-card::before{
+
+        top:14px;
+        bottom:14px;
+    }
+
+
+    .order-card > img{
+
+        width:78px;
+        height:78px;
+
+        border-radius:12px;
+    }
+
+
+    .order-info h3{
+
+        font-size:18px;
+
+        margin-bottom:6px;
+    }
+
+    .order-info p{
+
+        font-size:11.5px;
+
+        line-height:1.5;
+    }
+
+    .order-info p:first-of-type{
+
+        font-size:10px;
+    }
+
+
+    .payment-info{
+
+        padding-top:10px;
+
+        margin-top:0;
+    }
+
+
+    .payment-row{
+
+        align-items:flex-start;
+
+        flex-direction:column;
+
+        gap:3px;
+
+        margin:6px 0;
+    }
+
+
+    .payment-value{
+
+        text-align:left;
+
+        font-size:12px;
+    }
+
+
+    .status{
+
+        font-size:10.5px;
+
+        padding:6px 11px;
+    }
+
+
+    .order-card > button{
+
+        padding:11px 16px;
+
+        font-size:11.5px;
+    }
+
+
+    .order-product{
+
+        gap:11px;
+
+        padding:11px 0;
+    }
+
+
+    .order-product img{
+
+        width:74px;
+        height:74px;
+
+        flex-basis:74px;
+
+        border-radius:11px;
+    }
+
+
+    .product-info h4{
+
+        font-size:16px;
+    }
+
+    .product-info p{
+
+        font-size:11.5px;
+    }
+
+}
+
+/* =========================================================
+   ACCESSIBILITY / TOUCH
+========================================================= */
+
+button,
+.back-btn,
+.shop-btn{
+
+    -webkit-tap-highlight-color:transparent;
+}
+
+button:focus-visible,
+.back-btn:focus-visible,
+.shop-btn:focus-visible{
+
+    outline:2px solid var(--gold);
+
+    outline-offset:3px;
+}
+
+.order-card-actions{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    align-items:stretch;
+}
+
+.order-card-actions .return-trigger-btn{
+    background:transparent;
+    color:#0b3d2e;
+    border:1.5px solid #0b3d2e;
+}
+
+.order-card-actions .return-trigger-btn:hover{
+    background:#0b3d2e;
+    color:#f4e4bc;
+}
+
+.return-pill{
+    display:inline-flex;
+    align-items:center;
+    padding:5px 12px;
+    margin-left:6px;
+    border-radius:999px;
+    font-size:11.5px;
+    font-weight:600;
+    background:#fff5d9;
+    color:#9b6a00;
+    border:1px solid #ead49a;
+}
+
+.return-pill.return-approved,
+.return-pill.return-refunded{
+    background:#e8f7ef;
+    color:#087a45;
+    border-color:#bde5cf;
+}
+
+.return-pill.return-rejected{
+    background:#ffebeb;
+    color:#c62828;
+    border-color:#f2c1c1;
+}
+
+@media (max-width: 768px){
+    .order-card-actions{
+        width:100%;
+    }
+}

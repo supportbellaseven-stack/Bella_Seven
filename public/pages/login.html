@@ -1,0 +1,116 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Bella Seven Login</title>
+    <link rel="stylesheet" href="../css/login-page.css?v=20261212d" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  </head>
+
+  <body>
+    <div class="login-container">
+      <div class="login-box">
+        <h2>Bella Seven</h2>
+        <p class="tagline">Join Bella Seven</p>
+
+        <form id="loginForm">
+          <div class="input-group">
+            <input
+              type="tel"
+              id="phone"
+              inputmode="numeric"
+              maxlength="15"
+              required
+            />
+            <label>Mobile Number</label>
+          </div>
+
+          <div class="input-group">
+            <input type="password" id="password" required />
+            <label>Password</label>
+          </div>
+
+          <p class="forgot-password">
+            <a href="forgot-password.html">Forgot Password?</a>
+          </p>
+
+          <button type="submit">Login</button>
+
+          <p class="signup-text">
+            New here?
+            <a href="signup.html">Create account</a>
+          </p>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      if (localStorage.getItem("user") && localStorage.getItem("userToken")) {
+        window.location.href = "../index.html";
+      }
+
+      document
+        .getElementById("loginForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const phoneInput = document.getElementById("phone");
+          const passwordInput = document.getElementById("password");
+
+          const data = {
+            phone: phoneInput.value.trim(),
+            password: passwordInput.value,
+          };
+
+          try {
+            const res = await fetch("/api/auth/login", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(data),
+            });
+
+            const d = await res.json();
+
+            if (!d.success || d.message !== "Login success") {
+              alert(d.message || "Login failed. Please try again.");
+              return;
+            }
+
+            if (!d.token || !d.user) {
+              alert("Login failed. Authentication data missing.");
+              return;
+            }
+
+            localStorage.setItem("userToken", d.token);
+            localStorage.setItem(
+              "user",
+              JSON.stringify({
+                name: d.user.name,
+                phone: d.user.phone || "",
+                email: d.user.email || "",
+                _id: d.user._id,
+              }),
+            );
+
+            let redirectTarget = "../index.html";
+            try {
+              const saved = sessionStorage.getItem("postLoginRedirect");
+              if (saved) {
+                sessionStorage.removeItem("postLoginRedirect");
+                redirectTarget = saved;
+              }
+            } catch {
+              // Ignore sessionStorage restrictions
+            }
+
+            window.location.href = redirectTarget;
+          } catch (err) {
+            console.error("LOGIN ERROR:", err);
+            alert("Something went wrong. Please try again.");
+          }
+        });
+    </script>
+  </body>
+</html>

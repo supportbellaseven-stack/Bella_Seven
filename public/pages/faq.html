@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FAQs | Bella Seven</title>
+    <link rel="stylesheet" href="../css/policy.css?v=20261212a" />
+  </head>
+
+  <body class="faq-page">
+    <nav class="policy-topbar">
+      <div class="policy-topbar-inner">
+        <a href="/" class="policy-brand">Bella Seven</a>
+        <a href="/" class="policy-back-link">← Back to Store</a>
+      </div>
+    </nav>
+
+    <div class="policy-page">
+      <div class="policy-header">
+        <h1>Frequently Asked Questions</h1>
+
+        <p>
+          Please read our FAQ before sending us a message.
+        </p>
+      </div>
+
+      <div id="faqList" class="faq-accordion-list">
+        <div class="faq-status-msg">
+          Loading frequently asked questions...
+        </div>
+      </div>
+
+      <div class="policy-footer-nav">
+        <a href="/">Home</a>
+        <a href="/contact.html">Contact Us</a>
+        <a href="/pages/shipping.html">Shipping</a>
+        <a href="/pages/returns.html">Returns</a>
+        <a href="/pages/about.html">About Us</a>
+        <a href="/pages/faq.html" class="active">FAQs</a>
+        <a href="/pages/privacy-policy.html">Privacy Policy</a>
+        <a href="/pages/terms.html">Terms &amp; Conditions</a>
+      </div>
+    </div>
+
+    <script>
+      async function loadFaqs() {
+        const container = document.getElementById("faqList");
+        if (!container) return;
+
+        try {
+          const res = await fetch("/api/faqs");
+          const data = await res.json();
+          const faqs = data.faqs || [];
+
+          container.replaceChildren();
+
+          if (faqs.length === 0) {
+            const msg = document.createElement("div");
+            msg.className = "faq-status-msg";
+            msg.textContent =
+              "No FAQs available yet. Please check back soon or reach out via Contact Us.";
+            container.appendChild(msg);
+            return;
+          }
+
+          faqs.forEach((faq) => {
+            const item = document.createElement("div");
+            item.className = "faq-item";
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "faq-question-btn";
+            btn.setAttribute("aria-expanded", "false");
+
+            const qSpan = document.createElement("span");
+            qSpan.className = "faq-question-text";
+            qSpan.textContent = faq.question;
+
+            const iconSpan = document.createElement("span");
+            iconSpan.className = "faq-plus-icon";
+            iconSpan.setAttribute("aria-hidden", "true");
+
+            btn.append(qSpan, iconSpan);
+
+            const panel = document.createElement("div");
+            panel.className = "faq-answer-panel";
+
+            const inner = document.createElement("div");
+            inner.className = "faq-answer-inner";
+
+            const p = document.createElement("p");
+            p.textContent = faq.answer;
+
+            inner.appendChild(p);
+            panel.appendChild(inner);
+
+            btn.addEventListener("click", () => {
+              const willOpen = !item.classList.contains("is-open");
+              container.querySelectorAll(".faq-item.is-open").forEach((openItem) => {
+                if (openItem !== item) {
+                  openItem.classList.remove("is-open");
+                  openItem
+                    .querySelector(".faq-question-btn")
+                    ?.setAttribute("aria-expanded", "false");
+                }
+              });
+              item.classList.toggle("is-open", willOpen);
+              btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+            });
+
+            item.append(btn, panel);
+            container.appendChild(item);
+          });
+        } catch (err) {
+          console.error("Load FAQs error:", err);
+          container.replaceChildren();
+          const msg = document.createElement("div");
+          msg.className = "faq-status-msg";
+          msg.textContent =
+            "Unable to load FAQs right now. Please try refreshing the page in a moment.";
+          container.appendChild(msg);
+        }
+      }
+
+      loadFaqs();
+    </script>
+    <script src="/js/store-header.js?v=20261223b"></script>
+    <script src="/js/store-footer.js?v=20261207a"></script>
+  </body>
+</html>

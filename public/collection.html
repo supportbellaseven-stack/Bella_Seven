@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Collection | Bella Seven</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <link rel="stylesheet" href="/css/global.css" />
+    <link rel="stylesheet" href="/css/navbar.css?v=20261223b" />
+    <link rel="stylesheet" href="/css/home.css?v=20261215c" />
+    <link rel="stylesheet" href="/css/shop.css?v=20261212b" />
+    <link rel="stylesheet" href="/css/product-card.css?v=20261204c" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
+    />
+  </head>
+
+  <body>
+    <div id="toast"></div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <a href="/" class="logo" aria-label="Bella Seven Home">
+        <img
+          src="/images/logo/bella logo ( social media ).png"
+          alt="Bella Seven"
+          class="logo-img"
+        />
+      </a>
+
+      <div class="menu-toggle" onclick="toggleMenu(event)">☰</div>
+      <div id="overlay" onclick="closeMenu()"></div>
+
+      <div class="header-right-actions">
+        <div class="header-search-wrap" id="headerSearchWrap">
+          <div class="header-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input
+              type="text"
+              id="headerSearchInput"
+              placeholder="Search jewellery..."
+              autocomplete="off"
+            />
+            <button
+              type="button"
+              id="headerSearchClear"
+              class="header-search-clear"
+              aria-label="Clear search"
+            >
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            id="headerSearchToggle"
+            class="header-icon-btn"
+            aria-label="Search"
+            title="Search"
+          >
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
+
+          <div
+            class="header-search-dropdown"
+            id="headerSearchDropdown"
+          ></div>
+        </div>
+
+        <a
+          href="/"
+          class="header-icon-btn"
+          aria-label="Home"
+          title="Back to Home"
+        >
+          <i class="fa-solid fa-house"></i>
+        </a>
+
+        <a
+          href="/pages/profile.html"
+          id="headerProfileBtn"
+          class="header-profile-btn"
+          title="My Profile"
+        >
+          <i class="fa-regular fa-user"></i>
+        </a>
+      </div>
+
+      <!-- SIDEBAR -->
+      <div class="sidebar" id="sidebar">
+        <span class="close-btn" onclick="closeMenu()">
+          <i class="fa-solid fa-xmark"></i>
+        </span>
+
+        <div id="authArea"></div>
+        <hr class="sidebar-divider" />
+
+        <a href="/" data-page="home">
+          <i class="fa-solid fa-house"></i>
+          Home
+        </a>
+
+        <a href="/shop.html" data-page="shop">
+          <i class="fa-solid fa-store"></i>
+          Shop
+        </a>
+
+        <a href="/#new-arrivals">
+          <i class="fa-solid fa-sparkles"></i>
+          New Arrivals
+        </a>
+
+        <a href="/#best-sellers">
+          <i class="fa-solid fa-fire"></i>
+          Best Sellers
+        </a>
+
+        <a href="/wishlist.html" data-page="wishlist">
+          <i class="fa-solid fa-heart"></i>
+          Wishlist
+          <span id="wishlistBadge" class="menu-badge">0</span>
+        </a>
+
+        <a href="/cart.html" data-page="cart">
+          <i class="fa-solid fa-cart-shopping"></i>
+          Cart
+          <span id="cartBadge" class="menu-badge">0</span>
+        </a>
+
+        <a href="/pages/my-orders.html" data-page="my orders">
+          <i class="fa-solid fa-box"></i>
+          My Orders
+        </a>
+
+        <a href="/pages/profile.html" data-page="my profile">
+          <i class="fa-solid fa-user"></i>
+          My Profile
+        </a>
+
+        <a href="/contact.html" data-page="contact us">
+          <i class="fa-solid fa-phone"></i>
+          Contact Us
+        </a>
+
+        <a href="/pages/about.html" data-page="about us">
+          <i class="fa-solid fa-circle-info"></i>
+          About Us
+        </a>
+
+        <hr class="sidebar-divider" />
+
+        <div id="authActionArea"></div>
+      </div>
+    </nav>
+
+    <!-- HOMEPAGE OFFER BAR -->
+    <div id="homepageOfferBar" class="homepage-offer-bar" style="display: none">
+      <div class="homepage-offer-track">
+        <div id="homepageOfferContent" class="homepage-offer-content"></div>
+        <div
+          id="homepageOfferContentClone"
+          class="homepage-offer-content"
+          aria-hidden="true"
+        ></div>
+      </div>
+    </div>
+
+    <!-- GROUP PROMO BANNER SLIDER -->
+    <section
+      class="promo-banner-section shop-promo-banner-section"
+      id="promoBannerSection"
+      style="display: none"
+    >
+      <div class="swiper promoBannerSwiper">
+        <div class="swiper-wrapper" id="promoBannerList"></div>
+        <div class="swiper-pagination"></div>
+      </div>
+    </section>
+
+    <!-- QUICK GROUP CATEGORY STRIP -->
+    <section class="shop-cat-strip-wrap">
+      <div class="shop-cat-strip" id="shopCatPills"></div>
+    </section>
+
+    <!-- MAIN GROUP CATALOG -->
+    <main class="shop-main">
+      <div class="shop-mobile-bar">
+        <button type="button" id="shopMobileFilterBtn" class="shop-filter-btn">
+          <i class="fa-solid fa-sliders"></i> Filters
+        </button>
+        <span id="shopMobileCount" class="shop-mobile-count">0 products</span>
+      </div>
+
+      <div class="shop-layout">
+        <!-- LEFT FILTERS SIDEBAR -->
+        <aside class="shop-filters" id="shopFiltersSidebar">
+          <div class="shop-filters-head">
+            <h2>Filters</h2>
+            <button type="button" id="clearAllFilters" class="shop-clear-btn">
+              Reset All
+            </button>
+          </div>
+
+          <div class="shop-filter-group open">
+            <button type="button" class="shop-filter-toggle">
+              <span>Search</span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="shop-filter-body">
+              <input
+                type="text"
+                id="shopSearchInput"
+                class="shop-search-input"
+                placeholder="Search collection..."
+              />
+            </div>
+          </div>
+
+          <div class="shop-filter-group open">
+            <button type="button" class="shop-filter-toggle">
+              <span>Category</span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="shop-filter-body" id="sidebarCategoryRadios"></div>
+          </div>
+
+          <div class="shop-filter-group open">
+            <button type="button" class="shop-filter-toggle">
+              <span>Price Range</span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="shop-filter-body">
+              <label class="shop-option">
+                <input type="radio" name="shopPrice" value="all" checked />
+                <span>All Prices</span>
+              </label>
+              <label class="shop-option">
+                <input type="radio" name="shopPrice" value="0-1000" />
+                <span>Under ₹1,000</span>
+              </label>
+              <label class="shop-option">
+                <input type="radio" name="shopPrice" value="1000-2500" />
+                <span>₹1,000 – ₹2,500</span>
+              </label>
+              <label class="shop-option">
+                <input type="radio" name="shopPrice" value="2500-5000" />
+                <span>₹2,500 – ₹5,000</span>
+              </label>
+              <label class="shop-option">
+                <input type="radio" name="shopPrice" value="5000-up" />
+                <span>Above ₹5,000</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="shop-filter-group open">
+            <button type="button" class="shop-filter-toggle">
+              <span>Highlights</span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="shop-filter-body">
+              <label class="shop-option">
+                <input type="checkbox" id="shopBestSeller" />
+                <span>Best Sellers</span>
+              </label>
+              <label class="shop-option">
+                <input type="checkbox" id="shopNewArrival" />
+                <span>New Arrivals</span>
+              </label>
+              <label class="shop-option">
+                <input type="checkbox" id="shopOnSale" />
+                <span>On Sale / Discounted</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="shop-filter-group open">
+            <button type="button" class="shop-filter-toggle">
+              <span>Availability</span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="shop-filter-body">
+              <label class="shop-option">
+                <input type="checkbox" id="shopInStock" />
+                <span>In Stock Only</span>
+              </label>
+            </div>
+          </div>
+        </aside>
+
+        <!-- RIGHT PRODUCTS GRID -->
+        <section class="shop-catalog-col">
+          <div class="shop-toolbar">
+            <div class="shop-toolbar-left">
+              <p class="shop-count-text" id="shopCountText">Loading...</p>
+              <div class="shop-active-chips" id="shopActiveChips"></div>
+            </div>
+
+            <div class="shop-sort-wrap">
+              <label for="shopSortSelect">Sort by</label>
+              <select id="shopSortSelect">
+                <option value="featured">Featured</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="discount-desc">Biggest Savings</option>
+                <option value="name-asc">Name: A to Z</option>
+                <option value="newest">New Arrivals First</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="shop-product-grid" id="shopProductGrid"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- FLOATING BUTTONS -->
+    <div class="floating-icons">
+      <a
+        href="https://wa.me/919571779375?text=Hi%20Bella%20Seven%20I%20want%20to%20know%20about%20your%20collection"
+        target="_blank"
+        class="floating-btn whatsapp-btn"
+      >
+        <i class="fab fa-whatsapp"></i>
+      </a>
+
+      <a href="/wishlist.html" class="floating-btn wishlist-btn">
+        <i class="far fa-heart"></i>
+        <span id="wishlistCount">0</span>
+      </a>
+
+      <a href="/cart.html" class="floating-btn cart-floating-btn">
+        <i class="fas fa-shopping-cart"></i>
+        <span id="cartCount">0</span>
+      </a>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <h2>Bella Seven</h2>
+          <p>
+            Timeless luxury jewellery crafted for elegance, grace, and modern
+            royalty.
+          </p>
+          <div class="footer-socials">
+            <a href="https://instagram.com/bella_seven__" target="_blank">
+              <i class="fab fa-instagram"></i>
+            </a>
+            <a href="https://pinterest.com/" target="_blank">
+              <i class="fab fa-pinterest-p"></i>
+            </a>
+            <a
+              href="https://wa.me/919571779375?text=Hi%20Bella%20Seven%20I%20want%20to%20know%20about%20your%20jewellery%20collection"
+              target="_blank"
+            >
+              <i class="fab fa-whatsapp"></i>
+            </a>
+            <a href="https://facebook.com/Bella Seven" target="_blank">
+              <i class="fa-brands fa-facebook-f"></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="footer-links">
+          <div class="footer-column">
+            <h3>Support</h3>
+            <a href="/contact.html">Contact Us</a>
+            <a href="/pages/shipping.html">Shipping</a>
+            <a href="/pages/returns.html">Returns</a>
+            <a href="/pages/faq.html">FAQs</a>
+          </div>
+
+          <div class="footer-column">
+            <h3>Company</h3>
+            <a href="/blogs.html">Blogs</a>
+            <a href="/pages/about.html">About</a>
+            <a href="/pages/privacy-policy.html">Privacy Policy</a>
+            <a href="/pages/terms.html">Terms &amp; Conditions</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-newsletter">
+        <h3>Join The Bella Seven World</h3>
+        <p>
+          Get exclusive launches, premium collections &amp; luxury offers
+          directly to your inbox.
+        </p>
+        <div class="newsletter-box">
+          <input
+            type="email"
+            placeholder="Enter your email"
+            id="newsletterEmail"
+          />
+          <button onclick="subscribeNewsletter()">
+            Unlock Exclusive Access
+          </button>
+        </div>
+      </div>
+
+      <div class="footer-trust">
+        <span>✔ Secure Checkout</span>
+        <span>✔ Premium Craftsmanship</span>
+        <span>✔ Trusted Jewellery Brand</span>
+      </div>
+
+      <div class="footer-bottom">
+        <p>© 2026 Bella Seven Jewellery | All Rights Reserved</p>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="/js/product-card.js?v=20261204c"></script>
+    <script src="/js/shop.js?v=20261215e"></script>
+    <script src="/js/homepage-offer.js?v=20261223b"></script>
+    <script src="/js/header-actions.js?v=20261223b"></script>
+  </body>
+</html>
+

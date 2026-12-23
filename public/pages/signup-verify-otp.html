@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Verify Email | Bella Seven</title>
+
+    <link rel="stylesheet" href="../css/verify-otp.css" />
+  </head>
+
+  <body>
+    <div class="otp-container">
+      <div class="otp-box">
+        <h2>Verify Email</h2>
+
+        <p class="subtitle">
+          Enter the 6-digit verification code sent to your email.
+        </p>
+
+        <p class="email" id="userEmail">example@gmail.com</p>
+
+        <div class="otp-inputs">
+          <input type="text" maxlength="1" class="otp-input" />
+          <input type="text" maxlength="1" class="otp-input" />
+          <input type="text" maxlength="1" class="otp-input" />
+          <input type="text" maxlength="1" class="otp-input" />
+          <input type="text" maxlength="1" class="otp-input" />
+          <input type="text" maxlength="1" class="otp-input" />
+        </div>
+
+        <button id="verifyBtn">Verify Email</button>
+
+        <p class="timer">Resend OTP in <span id="countdown">30</span> sec</p>
+
+        <button id="resendBtn" class="resend-btn" disabled>Resend OTP</button>
+
+        <a href="signup.html" class="back-login"> ← Back to Signup </a>
+      </div>
+    </div>
+
+    <script src="../js/signup-verify-otp.js"></script>
+  </body>
+</html>

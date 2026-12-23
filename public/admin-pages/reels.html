@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage Reels & Looks | Bella Seven Admin</title>
+
+    <script>
+      if (
+        localStorage.getItem("adminLoggedIn") !== "true" ||
+        !localStorage.getItem("adminToken")
+      ) {
+        window.location.href = "/admin-pages/admin-login.html";
+      }
+    </script>
+
+    <link rel="stylesheet" href="../css/admin-dashboard.css" />
+    <link rel="stylesheet" href="../css/admin-reels.css" />
+  </head>
+
+  <body>
+    <main class="reels-admin-page">
+      <header class="reels-header">
+        <div>
+          <p class="reels-eyebrow">BELLA SEVEN ADMIN</p>
+          <h1>Reels & Shop The Look</h1>
+          <p>
+            Upload reel videos or photos, link jewellery products, and manage
+            homepage look cards.
+          </p>
+        </div>
+
+        <a href="/admin-pages/dashboard.html" class="reels-back-btn">
+          ← Back to Dashboard
+        </a>
+      </header>
+
+      <div class="reels-layout">
+        <!-- CREATE / EDIT FORM -->
+        <section class="reel-form-card">
+          <h3 id="formTitle">Add Reel / Look</h3>
+
+          <form id="reelForm">
+            <input type="hidden" id="editingReelId" />
+
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="reelEyebrow">Label</label>
+                <input
+                  type="text"
+                  id="reelEyebrow"
+                  value="SPOTTED ON"
+                  placeholder="SPOTTED ON"
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="displayOrder">Order</label>
+                <input
+                  type="number"
+                  id="displayOrder"
+                  placeholder="1, 2, 3..."
+                  min="0"
+                />
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="reelTitle">Title / Celebrity or Look Name</label>
+              <input
+                type="text"
+                id="reelTitle"
+                placeholder="e.g. Royal Bridal Look"
+                required
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="instagramUrl">Instagram Post / Reel URL (Optional)</label>
+              <input
+                type="url"
+                id="instagramUrl"
+                placeholder="https://www.instagram.com/reel/..."
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="reelMediaFiles">Upload Photos or Video</label>
+              <input
+                type="file"
+                id="reelMediaFiles"
+                accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm,video/quicktime"
+                multiple
+              />
+              <p id="uploadStatus" class="upload-hint">
+                Select 1 video (MP4/WEBM/MOV, max 50 MB) or multiple photos.
+              </p>
+              <div id="mediaPreviewGrid" class="media-preview-grid"></div>
+            </div>
+
+            <div class="form-field">
+              <label for="productSearchFilter">Link Jewellery in This Look</label>
+              <input
+                type="text"
+                id="productSearchFilter"
+                placeholder="Search products to link..."
+              />
+              <div id="productPickerBox" class="product-picker-box"></div>
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="reelActive" checked />
+              <span>Show on Homepage</span>
+            </label>
+
+            <div class="form-actions">
+              <button type="submit" id="submitBtn" class="btn-gold">
+                Add Reel / Look
+              </button>
+              <button
+                type="button"
+                id="cancelEditBtn"
+                class="btn-outline"
+                style="display: none"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- EXISTING REELS LIST -->
+        <section class="reel-list-card">
+          <h3>Reels & Looks (<span id="reelCount">0</span>)</h3>
+          <div id="reelsGrid" class="reels-admin-grid"></div>
+        </section>
+      </div>
+    </main>
+
+    <div id="toast"></div>
+
+    <script>
+      const token = localStorage.getItem("adminToken");
+      const form = document.getElementById("reelForm");
+      const formTitle = document.getElementById("formTitle");
+      const editingReelId = document.getElementById("editingReelId");
+      const reelEyebrowInput = document.getElementById("reelEyebrow");
+      const reelTitleInput = document.getElementById("reelTitle");
+      const instagramUrlInput = document.getElementById("instagramUrl");
+      const displayOrderInput = document.getElementById("displayOrder");
+      const reelMediaFilesInput = document.getElementById("reelMediaFiles");
+      const uploadStatus = document.getElementById("uploadStatus");
+      const mediaPreviewGrid = document.getElementById("mediaPreviewGrid");
+      const productSearchFilter = document.getElementById("productSearchFilter");
+      const productPickerBox = document.getElementById("productPickerBox");
+      const reelActiveInput = document.getElementById("reelActive");
+      const submitBtn = document.getElementById("submitBtn");
+      const cancelEditBtn = document.getElementById("cancelEditBtn");
+      const reelsGrid = document.getElementById("reelsGrid");
+      const reelCount = document.getElementById("reelCount");
+
+      let allReels = [];
+      let allProducts = [];
+      let uploadedMedia = [];
+      let selectedProductIds = new Set();
+      let isUploading = false;
+
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 3000);
+      }
+
+      function handleUnauthorized(status) {
+        if (status === 401 || status === 403) {
+          localStorage.removeItem("adminToken");
+          localStorage.removeItem("adminLoggedIn");
+          window.location.href = "/admin-pages/admin-login.html";
+          return true;
+        }
+        return false;
+      }
+
+      function renderMediaPreviews() {
+        mediaPreviewGrid.replaceChildren();
+        uploadedMedia.forEach((m, index) => {
+          const item = document.createElement("div");
+          item.className = "media-thumb-item";
+
+          if (m.type === "video") {
+            const video = document.createElement("video");
+            video.src = m.url;
+            video.muted = true;
+            video.playsInline = true;
+            item.appendChild(video);
+          } else {
+            const img = document.createElement("img");
+            img.src = m.url;
+            img.alt = "Reel media";
+            item.appendChild(img);
+          }
+
+          const rmBtn = document.createElement("button");
+          rmBtn.type = "button";
+          rmBtn.className = "media-remove-btn";
+          rmBtn.textContent = "×";
+          rmBtn.addEventListener("click", () => {
+            uploadedMedia.splice(index, 1);
+            renderMediaPreviews();
+          });
+
+          item.appendChild(rmBtn);
+          mediaPreviewGrid.appendChild(item);
+        });
+      }
+
+      function renderProductPicker() {
+        const keyword = (productSearchFilter.value || "").trim().toLowerCase();
+        productPickerBox.replaceChildren();
+
+        const filtered = allProducts.filter(
+          (p) =>
+            !keyword ||
+            (p.name || "").toLowerCase().includes(keyword) ||
+            (p.category || "").toLowerCase().includes(keyword)
+        );
+
+        if (filtered.length === 0) {
+          const msg = document.createElement("p");
+          msg.className = "upload-hint";
+          msg.textContent = "No matching products.";
+          productPickerBox.appendChild(msg);
+          return;
+        }
+
+        filtered.forEach((p) => {
+          const row = document.createElement("label");
+          row.className = "product-pick-row";
+
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = selectedProductIds.has(p._id);
+          cb.addEventListener("change", () => {
+            if (cb.checked) selectedProductIds.add(p._id);
+            else selectedProductIds.delete(p._id);
+          });
+
+          const img = document.createElement("img");
+          img.src = p.images?.[0] || "/images/image/no-image.png";
+          img.alt = p.name || "";
+
+          const text = document.createElement("span");
+          text.textContent = `${p.name} (₹${p.discountPrice || p.price})`;
+
+          row.append(cb, img, text);
+          productPickerBox.appendChild(row);
+        });
+      }
+
+      productSearchFilter.addEventListener("input", renderProductPicker);
+
+      function resetForm() {
+        editingReelId.value = "";
+        form.reset();
+        reelEyebrowInput.value = "SPOTTED ON";
+        reelActiveInput.checked = true;
+        uploadedMedia = [];
+        selectedProductIds.clear();
+        renderMediaPreviews();
+        renderProductPicker();
+        uploadStatus.textContent =
+          "Select 1 video (MP4/WEBM/MOV, max 50 MB) or multiple photos.";
+        formTitle.textContent = "Add Reel / Look";
+        submitBtn.textContent = "Add Reel / Look";
+        cancelEditBtn.style.display = "none";
+      }
+
+      cancelEditBtn.addEventListener("click", resetForm);
+
+      reelMediaFilesInput.addEventListener("change", async () => {
+        const files = Array.from(reelMediaFilesInput.files || []);
+        if (files.length === 0) return;
+
+        isUploading = true;
+        submitBtn.disabled = true;
+
+        try {
+          for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            if (file.size > 50 * 1024 * 1024) {
+              throw new Error(`${file.name} exceeds 50 MB limit.`);
+            }
+
+            uploadStatus.textContent = `Uploading ${i + 1} of ${files.length}...`;
+
+            const formData = new FormData();
+            formData.append("media", file);
+
+            const res = await fetch("/api/reels/upload", {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+              body: formData,
+            });
+
+            if (handleUnauthorized(res.status)) return;
+
+            const data = await res.json();
+            if (!res.ok || !data.url) {
+              throw new Error(data.message || "Media upload failed");
+            }
+
+            uploadedMedia.push({
+              url: data.url,
+              type: data.type || (file.type.startsWith("video/") ? "video" : "image"),
+            });
+            renderMediaPreviews();
+          }
+
+          uploadStatus.textContent = `${files.length} file(s) uploaded ✓`;
+          reelMediaFilesInput.value = "";
+        } catch (err) {
+          console.error("Reel media upload error:", err);
+          uploadStatus.textContent = err.message || "Upload failed.";
+        } finally {
+          isUploading = false;
+          submitBtn.disabled = false;
+        }
+      });
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        if (isUploading) {
+          showToast("Wait for media upload to finish.");
+          return;
+        }
+
+        const id = editingReelId.value.trim();
+        const title = reelTitleInput.value.trim();
+
+        if (!title) {
+          showToast("Title is required.");
+          return;
+        }
+
+        if (uploadedMedia.length === 0) {
+          showToast("Please upload at least one photo or video.");
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = id ? "Updating..." : "Saving...";
+
+        try {
+          const orderVal = displayOrderInput.value.trim();
+          const res = await fetch(id ? `/api/reels/${id}` : "/api/reels", {
+            method: id ? "PUT" : "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              eyebrow: reelEyebrowInput.value.trim() || "SPOTTED ON",
+              title,
+              instagramUrl: instagramUrlInput.value.trim(),
+              media: uploadedMedia,
+              productIds: Array.from(selectedProductIds),
+              displayOrder: orderVal === "" ? undefined : Number(orderVal),
+              active: reelActiveInput.checked,
+            }),
+          });
+
+          if (handleUnauthorized(res.status)) return;
+
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.message || "Failed to save reel");
+          }
+
+          showToast(data.message || "Reel saved!");
+          resetForm();
+          await loadReels();
+        } catch (err) {
+          console.error("Save reel error:", err);
+          showToast(err.message || "Could not save reel.");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = editingReelId.value
+            ? "Update Reel / Look"
+            : "Add Reel / Look";
+        }
+      });
+
+      function startEdit(reel) {
+        editingReelId.value = reel._id;
+        reelEyebrowInput.value = reel.eyebrow || "SPOTTED ON";
+        reelTitleInput.value = reel.title || "";
+        instagramUrlInput.value = reel.instagramUrl || "";
+        displayOrderInput.value = reel.displayOrder ?? 0;
+        reelActiveInput.checked = reel.active !== false;
+
+        uploadedMedia = Array.isArray(reel.media)
+          ? reel.media.map((m) => ({ url: m.url, type: m.type }))
+          : [];
+        renderMediaPreviews();
+
+        selectedProductIds = new Set(
+          (reel.products || []).map((p) => p._id || p)
+        );
+        renderProductPicker();
+
+        uploadStatus.textContent =
+          "Current media loaded (upload more or remove items above).";
+        formTitle.textContent = `Edit "${reel.title}"`;
+        submitBtn.textContent = "Update Reel / Look";
+        cancelEditBtn.style.display = "inline-block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      async function deleteReel(reel) {
+        if (!confirm(`Delete "${reel.title}"?`)) return;
+
+        try {
+          const res = await fetch(`/api/reels/${reel._id}`, {
+            method: "DELETE",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+
+          if (handleUnauthorized(res.status)) return;
+
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.message || "Delete failed");
+          }
+
+          if (editingReelId.value === reel._id) {
+            resetForm();
+          }
+
+          showToast("Reel deleted.");
+          await loadReels();
+        } catch (err) {
+          console.error("Delete reel error:", err);
+          showToast(err.message || "Could not delete reel.");
+        }
+      }
+
+      function renderReels() {
+        reelsGrid.replaceChildren();
+        reelCount.textContent = allReels.length;
+
+        if (allReels.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "empty-state";
+          empty.textContent =
+            "No reels added yet. Upload a video or photo look to show above Luxury Size Guide!";
+          reelsGrid.appendChild(empty);
+          return;
+        }
+
+        allReels.forEach((r) => {
+          const card = document.createElement("div");
+          card.className = `reel-admin-item${r.active === false ? " is-hidden" : ""}`;
+
+          const mediaWrap = document.createElement("div");
+          mediaWrap.className = "reel-admin-media";
+
+          const first = r.media?.[0];
+          if (first?.type === "video") {
+            const vid = document.createElement("video");
+            vid.src = first.url;
+            vid.muted = true;
+            vid.playsInline = true;
+            mediaWrap.appendChild(vid);
+          } else {
+            const img = document.createElement("img");
+            img.src = first?.url || "/images/image/no-image.png";
+            img.alt = r.title;
+            mediaWrap.appendChild(img);
+          }
+
+          const countBadge = document.createElement("span");
+          countBadge.className = "reel-media-count";
+          countBadge.textContent =
+            first?.type === "video"
+              ? "▶ Video"
+              : `1/${r.media?.length || 1}`;
+          mediaWrap.appendChild(countBadge);
+
+          const body = document.createElement("div");
+          body.className = "reel-admin-body";
+
+          const eyebrow = document.createElement("p");
+          eyebrow.className = "reel-admin-eyebrow";
+          eyebrow.textContent = r.eyebrow || "SPOTTED ON";
+
+          const title = document.createElement("h4");
+          title.className = "reel-admin-title";
+          title.textContent = r.title;
+
+          const meta = document.createElement("div");
+          meta.className = "reel-admin-meta";
+
+          const orderSpan = document.createElement("span");
+          orderSpan.textContent = `Order: ${r.displayOrder ?? 0}`;
+
+          const linkedSpan = document.createElement("span");
+          linkedSpan.textContent = `${(r.products || []).length} products`;
+
+          const badge = document.createElement("span");
+          badge.className = `reel-badge ${r.active === false ? "hidden" : "active"}`;
+          badge.textContent = r.active === false ? "Hidden" : "Active";
+
+          meta.append(orderSpan, linkedSpan, badge);
+
+          const actions = document.createElement("div");
+          actions.className = "reel-admin-actions";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "btn-edit";
+          editBtn.textContent = "Edit";
+          editBtn.addEventListener("click", () => startEdit(r));
+
+          const deleteBtn = document.createElement("button");
+          deleteBtn.type = "button";
+          deleteBtn.className = "btn-delete";
+          deleteBtn.textContent = "Delete";
+          deleteBtn.addEventListener("click", () => deleteReel(r));
+
+          actions.append(editBtn, deleteBtn);
+          body.append(eyebrow, title, meta, actions);
+          card.append(mediaWrap, body);
+          reelsGrid.appendChild(card);
+        });
+      }
+
+      async function loadReels() {
+        try {
+          const res = await fetch("/api/reels/admin/all", {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+
+          if (handleUnauthorized(res.status)) return;
+
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.message || "Failed to load reels");
+          }
+
+          allReels = data.reels || [];
+          renderReels();
+        } catch (err) {
+          console.error("Load reels error:", err);
+          showToast("Failed to load reels.");
+        }
+      }
+
+      async function initAdminReels() {
+        try {
+          const prodRes = await fetch("/api/products");
+          const prodJson = await prodRes.json();
+          allProducts = Array.isArray(prodJson) ? prodJson : [];
+          renderProductPicker();
+        } catch (err) {
+          console.error("Load products for picker error:", err);
+        }
+        await loadReels();
+      }
+
+      initAdminReels();
+    </script>
+  </body>
+</html>
+

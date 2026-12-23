@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage Banner Slider | Bella Seven Admin</title>
+
+    <script>
+      if (
+        localStorage.getItem("adminLoggedIn") !== "true" ||
+        !localStorage.getItem("adminToken")
+      ) {
+        window.location.href = "/admin-pages/admin-login.html";
+      }
+    </script>
+
+    <link rel="stylesheet" href="../css/admin-dashboard.css" />
+    <link rel="stylesheet" href="../css/admin-banners.css?v=20261215a" />
+  </head>
+
+  <body>
+    <main class="banners-admin-page">
+      <header class="banners-header">
+        <div>
+          <p class="banners-eyebrow">BELLA SEVEN ADMIN</p>
+          <h1>Storefront Banner Sliders</h1>
+          <p>
+            Add, edit, reorder, or hide banner slides separately for Homepage &amp;
+            Shop or the Accessories page.
+          </p>
+        </div>
+
+        <a href="/admin-pages/dashboard.html" class="banners-back-btn">
+          ← Back to Dashboard
+        </a>
+      </header>
+
+      <div class="banners-layout">
+        <!-- CREATE / EDIT BANNER FORM -->
+        <section class="banner-form-card">
+          <h3 id="formTitle">Add Banner Slide</h3>
+
+          <form id="bannerForm">
+            <input type="hidden" id="editingBannerId" />
+            <input type="hidden" id="bannerImageUrl" />
+
+            <div class="form-field">
+              <label for="bannerImageFile">Banner Image (Required)</label>
+              <input
+                type="file"
+                id="bannerImageFile"
+                accept="image/jpeg,image/png,image/webp,image/avif"
+              />
+              <img
+                id="bannerPreviewImg"
+                class="banner-preview-box"
+                src="/images/image/no-image.png"
+                alt="Banner preview"
+              />
+              <p id="uploadStatus" class="upload-hint">
+                Recommended wide landscape image (16:5 / 1440×450) — max 5 MB.
+              </p>
+            </div>
+
+            <div class="form-field">
+              <label for="bannerTitle">Heading (Optional)</label>
+              <input
+                type="text"
+                id="bannerTitle"
+                placeholder="e.g. Festive Bridal Collection"
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="bannerSubtitle">Subtitle (Optional)</label>
+              <input
+                type="text"
+                id="bannerSubtitle"
+                placeholder="e.g. Up to 25% off on Royal Kundan Sets"
+              />
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="bannerButtonText">Button Text (Optional)</label>
+                <input
+                  type="text"
+                  id="bannerButtonText"
+                  placeholder="e.g. Shop Now"
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="displayOrder">Slide Order</label>
+                <input
+                  type="number"
+                  id="displayOrder"
+                  placeholder="1, 2, 3..."
+                  min="0"
+                />
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="bannerPlacement">Show Banner On</label>
+              <select id="bannerPlacement">
+                <option value="home">Homepage &amp; Shop Slider</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="bannerLink">Click Link URL (Optional)</label>
+              <input
+                type="text"
+                id="bannerLink"
+                placeholder="e.g. /category.html?cat=necklace"
+              />
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="bannerActive" checked />
+              <span>Active (Show Banner)</span>
+            </label>
+
+            <div class="form-actions">
+              <button type="submit" id="submitBtn" class="btn-gold">
+                Add Banner Slide
+              </button>
+              <button
+                type="button"
+                id="cancelEditBtn"
+                class="btn-outline"
+                style="display: none"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- EXISTING BANNERS LIST -->
+        <section class="banner-list-card">
+          <h3>Slider Banners (<span id="bannerCount">0</span>)</h3>
+          <div id="bannersGrid" class="banners-grid"></div>
+        </section>
+      </div>
+    </main>
+
+    <div id="toast"></div>
+
+    <script>
+      const token = localStorage.getItem("adminToken");
+      const form = document.getElementById("bannerForm");
+      const formTitle = document.getElementById("formTitle");
+      const editingBannerId = document.getElementById("editingBannerId");
+      const bannerImageUrl = document.getElementById("bannerImageUrl");
+      const bannerImageFile = document.getElementById("bannerImageFile");
+      const bannerPreviewImg = document.getElementById("bannerPreviewImg");
+      const uploadStatus = document.getElementById("uploadStatus");
+      const bannerTitleInput = document.getElementById("bannerTitle");
+      const bannerSubtitleInput = document.getElementById("bannerSubtitle");
+      const bannerButtonTextInput = document.getElementById("bannerButtonText");
+      const displayOrderInput = document.getElementById("displayOrder");
+      const bannerLinkInput = document.getElementById("bannerLink");
+      const bannerPlacementInput = document.getElementById("bannerPlacement");
+      const bannerActiveInput = document.getElementById("bannerActive");
+      const submitBtn = document.getElementById("submitBtn");
+      const cancelEditBtn = document.getElementById("cancelEditBtn");
+      const bannersGrid = document.getElementById("bannersGrid");
+      const bannerCount = document.getElementById("bannerCount");
+
+      let allBanners = [];
+      let allMenuGroups = [];
+      let isUploading = false;
+
+      function populatePlacementOptions(selectedVal) {
+        const current = selectedVal !== undefined ? selectedVal : bannerPlacementInput.value || "home";
+        bannerPlacementInput.replaceChildren();
+
+        const homeOpt = document.createElement("option");
+        homeOpt.value = "home";
+        homeOpt.textContent = "Homepage & Shop Slider";
+        bannerPlacementInput.appendChild(homeOpt);
+
+        allMenuGroups.forEach((g) => {
+          const opt = document.createElement("option");
+          opt.value = g.slug;
+          opt.textContent = `${g.name} Page Only`;
+          bannerPlacementInput.appendChild(opt);
+        });
+
+        bannerPlacementInput.value = current || "home";
+        if (!bannerPlacementInput.value) {
+          bannerPlacementInput.value = "home";
+        }
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 3000);
+      }
+
+      function handleUnauthorized(status) {
+        if (status === 401 || status === 403) {
+          localStorage.removeItem("adminToken");
+          localStorage.removeItem("adminLoggedIn");
+          window.location.href = "/admin-pages/admin-login.html";
+          return true;
+        }
+        return false;
+      }
+
+      function resetForm() {
+        editingBannerId.value = "";
+        bannerImageUrl.value = "";
+        form.reset();
+        bannerActiveInput.checked = true;
+        bannerPlacementInput.value = "home";
+        bannerPreviewImg.src = "/images/image/no-image.png";
+        uploadStatus.textContent =
+          "Recommended wide landscape image (16:5 / 1440×450) — max 5 MB.";
+        formTitle.textContent = "Add Banner Slide";
+        submitBtn.textContent = "Add Banner Slide";
+        cancelEditBtn.style.display = "none";
+      }
+
+      cancelEditBtn.addEventListener("click", resetForm);
+
+      bannerImageFile.addEventListener("change", async () => {
+        const file = bannerImageFile.files?.[0];
+        if (!file) return;
+
+        const allowedTypes = [
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "image/avif",
+        ];
+        if (!allowedTypes.includes(file.type) || file.size > 5 * 1024 * 1024) {
+          bannerImageFile.value = "";
+          uploadStatus.textContent =
+            "Use JPG, PNG, WEBP or AVIF up to 5 MB.";
+          return;
+        }
+
+        bannerPreviewImg.src = URL.createObjectURL(file);
+        uploadStatus.textContent = "Uploading banner...";
+        isUploading = true;
+        submitBtn.disabled = true;
+
+        try {
+          const formData = new FormData();
+          formData.append("image", file);
+
+          const res = await fetch("/api/products/upload", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            body: formData,
+          });
+
+          if (handleUnauthorized(res.status)) return;
+
+          const data = await res.json();
+          if (!res.ok || !data.url) {
+            throw new Error(data.message || "Banner upload failed");
+          }
+
+          bannerImageUrl.value = data.url;
+          bannerPreviewImg.src = data.url;
+          uploadStatus.textContent = "Banner uploaded ✓";
+        } catch (err) {
+          console.error("Banner upload error:", err);
+          uploadStatus.textContent = err.message || "Upload failed.";
+        } finally {
+          isUploading = false;
+          submitBtn.disabled = false;
+        }
+      });
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        if (isUploading) {
+          showToast("Wait for banner upload to finish.");
+          return;
+        }
+
+        const id = editingBannerId.value.trim();
+        const image = bannerImageUrl.value.trim();
+
+        if (!image) {
+          showToast("Please upload a banner image.");
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = id ? "Updating..." : "Adding...";
+
+        try {
+          const orderVal = displayOrderInput.value.trim();
+          const res = await fetch(id ? `/api/banners/${id}` : "/api/banners", {
+            method: id ? "PUT" : "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              image,
+              title: bannerTitleInput.value.trim(),
+              subtitle: bannerSubtitleInput.value.trim(),
+              buttonText: bannerButtonTextInput.value.trim(),
+              link: bannerLinkInput.value.trim(),
+              displayOrder: orderVal === "" ? undefined : Number(orderVal),
+              active: bannerActiveInput.checked,
+              placement: bannerPlacementInput.value,
+            }),
+          });
+
+          if (handleUnauthorized(res.status)) return;
+
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.message || "Failed to save banner");
+          }
+
+          showToast(data.message || "Banner saved!");
+          resetForm();
+          await loadBanners();
+        } catch (err) {
+          console.error("Save banner error:", err);
+          showToast(err.message || "Could not save banner.");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = editingBannerId.value
+            ? "Update Banner"
+            : "Add Banner Slide";
+        }
+      });
+
+      function startEdit(banner) {
+        editingBannerId.value = banner._id;
+        bannerImageUrl.value = banner.image;
+        bannerPreviewImg.src = banner.image || "/images/image/no-image.png";
+        bannerTitleInput.value = banner.title || "";
+        bannerSubtitleInput.value = banner.subtitle || "";
+        bannerButtonTextInput.value = banner.buttonText || "";
+        bannerLinkInput.value = banner.link || "";
+        displayOrderInput.value = banner.displayOrder ?? 0;
+        populatePlacementOptions(
+          banner.placement && banner.placement !== "home"
+            ? banner.placement
+            : "home",
+        );
+        bannerActiveInput.checked = banner.active !== false;
+        bannerImageFile.value = "";
+        uploadStatus.textContent =
+          "Current banner kept (upload new to replace).";
+        formTitle.textContent = "Edit Banner Slide";
+        submitBtn.textContent = "Update Banner";
+        cancelEditBtn.style.display = "inline-block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      async function deleteBanner(banner) {
+        if (!confirm("Delete this banner slide?")) return;
+
+        try {
+          const res = await fetch(`/api/banners/${banner._id}`, {
+            method: "DELETE",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+
+          if (handleUnauthorized(res.status)) return;
+
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.message || "Delete failed");
+          }
+
+          if (editingBannerId.value === banner._id) {
+            resetForm();
+          }
+
+          showToast("Banner deleted.");
+          await loadBanners();
+        } catch (err) {
+          console.error("Delete banner error:", err);
+          showToast(err.message || "Could not delete banner.");
+        }
+      }
+
+      function renderBanners() {
+        bannersGrid.replaceChildren();
+        bannerCount.textContent = allBanners.length;
+
+        if (allBanners.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "empty-state";
+          empty.textContent =
+            "No banners yet. Add your first banner slide to show it above Best Sellers!";
+          bannersGrid.appendChild(empty);
+          return;
+        }
+
+        allBanners.forEach((b) => {
+          const card = document.createElement("div");
+          card.className = `banner-admin-item${b.active === false ? " is-hidden" : ""}`;
+
+          const img = document.createElement("img");
+          img.src = b.image || "/images/image/no-image.png";
+          img.alt = b.title || "Homepage banner";
+
+          const body = document.createElement("div");
+          body.className = "banner-admin-body";
+
+          const title = document.createElement("h4");
+          title.className = "banner-admin-title";
+          title.textContent = b.title || "(Image-Only Banner)";
+
+          const sub = document.createElement("p");
+          sub.className = "banner-admin-sub";
+          sub.textContent = b.subtitle || (b.link ? `Link: ${b.link}` : "No subtitle");
+
+          const meta = document.createElement("div");
+          meta.className = "banner-admin-meta";
+
+          const orderSpan = document.createElement("span");
+          orderSpan.textContent = `Order: ${b.displayOrder ?? 0}`;
+
+          const badge = document.createElement("span");
+          badge.className = `banner-badge ${b.active === false ? "hidden" : "active"}`;
+          badge.textContent = b.active === false ? "Hidden" : "Active";
+
+          const placeSlug = (b.placement || "home").toLowerCase();
+          const matchedGroup = allMenuGroups.find((g) => g.slug === placeSlug);
+          const isGroupPlace = placeSlug !== "home";
+
+          const placeBadge = document.createElement("span");
+          placeBadge.className = "banner-badge";
+          placeBadge.style.background = isGroupPlace
+            ? "rgba(212, 175, 55, 0.22)"
+            : "rgba(255, 255, 255, 0.08)";
+          placeBadge.style.color = isGroupPlace ? "#f4d984" : "#d0d7d3";
+          placeBadge.textContent = isGroupPlace
+            ? `${matchedGroup?.name || placeSlug} Page`
+            : "Home & Shop";
+
+          meta.append(orderSpan, badge, placeBadge);
+
+          const actions = document.createElement("div");
+          actions.className = "banner-admin-actions";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "btn-edit";
+          editBtn.textContent = "Edit";
+          editBtn.addEventListener("click", () => startEdit(b));
+
+          const deleteBtn = document.createElement("button");
+          deleteBtn.type = "button";
+          deleteBtn.className = "btn-delete";
+          deleteBtn.textContent = "Delete";
+          deleteBtn.addEventListener("click", () => deleteBanner(b));
+
+          actions.append(editBtn, deleteBtn);
+          body.append(title, sub, meta, actions);
+          card.append(img, body);
+          bannersGrid.appendChild(card);
+        });
+      }
+
+      async function loadBanners() {
+        try {
+          const [res, groupRes] = await Promise.all([
+            fetch("/api/banners/admin/all", {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }),
+            fetch("/api/menu-groups/admin/all", {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }),
+          ]);
+
+          if (handleUnauthorized(res.status) || handleUnauthorized(groupRes.status)) {
+            return;
+          }
+
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.message || "Failed to load banners");
+          }
+
+          if (groupRes.ok) {
+            const gData = await groupRes.json();
+            allMenuGroups = gData.groups || [];
+            populatePlacementOptions();
+          }
+
+          allBanners = data.banners || [];
+          renderBanners();
+        } catch (err) {
+          console.error("Load banners error:", err);
+          showToast("Failed to load banners.");
+        }
+      }
+
+      loadBanners();
+    </script>
+  </body>
+</html>
+

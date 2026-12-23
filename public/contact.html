@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contact Us | Bella Seven Jewellery</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/css/contact.css" />
+  </head>
+
+  <body>
+    <nav class="contact-topbar">
+      <div class="contact-topbar-inner">
+        <a href="/" class="contact-brand">Bella Seven</a>
+        <a href="/" class="contact-back-link">← Back to Store</a>
+      </div>
+    </nav>
+
+    <header class="contact-header">
+      <p class="contact-eyebrow" id="contactEyebrow">BELLA SEVEN CONCIERGE</p>
+      <h1 id="contactTitle">Contact Us</h1>
+      <p id="contactSubtitle">
+        Have a question about an order, custom styling, or jewellery care? Our
+        team in Jaipur is happy to assist you.
+      </p>
+    </header>
+
+    <section class="contact-container">
+      <!-- Contact Info -->
+      <div class="contact-info">
+        <h2>Get in Touch</h2>
+
+        <div class="contact-detail-list">
+          <div class="contact-detail-item">
+            <i class="fa-solid fa-envelope"></i>
+            <div>
+              <strong>Email:</strong><br />
+              <a
+                id="contactEmailLink"
+                href="mailto:supportbellaseven@gmail.com"
+                >supportbellaseven@gmail.com</a
+              >
+            </div>
+          </div>
+
+          <div class="contact-detail-item">
+            <i class="fa-solid fa-phone"></i>
+            <div>
+              <strong>Phone / WhatsApp:</strong><br />
+              <a id="contactPhoneLink" href="tel:+919571779375"
+                >+91 9571779375</a
+              >
+            </div>
+          </div>
+
+          <div class="contact-detail-item">
+            <i class="fa-solid fa-location-dot"></i>
+            <div>
+              <strong>Studio Location:</strong><br />
+              <span id="contactAddressText">Jaipur, Rajasthan, India</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="note">
+          <strong>Support Hours:</strong>
+          <span id="contactHoursText"
+            >10:00 AM – 7:00 PM IST (Monday – Saturday)</span
+          >
+        </p>
+
+        <div class="contact-social-row">
+          <a
+            id="contactWhatsappLink"
+            href="https://wa.me/919571779375?text=Hi%20Bella%20Seven%20I%20have%20a%20query"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="contact-social-btn"
+          >
+            <i class="fa-brands fa-whatsapp"></i> Chat on WhatsApp
+          </a>
+          <a
+            id="contactInstagramLink"
+            href="https://instagram.com/bella_seven__"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="contact-social-btn"
+          >
+            <i class="fa-brands fa-instagram"></i> Instagram
+          </a>
+        </div>
+      </div>
+
+      <!-- Contact Form -->
+      <div class="contact-form">
+        <h2>Send Us a Message</h2>
+
+        <form id="contactForm">
+          <div class="contact-form-row">
+            <input
+              type="text"
+              id="contactName"
+              placeholder="Your Full Name"
+              required
+            />
+            <input
+              type="tel"
+              id="contactPhone"
+              placeholder="Phone Number (Optional)"
+            />
+          </div>
+
+          <input
+            type="email"
+            id="contactEmail"
+            placeholder="Your Email Address"
+            required
+          />
+
+          <select id="contactSubject">
+            <option value="General Inquiry">General Inquiry</option>
+            <option value="Order Status / Tracking">
+              Order Status / Tracking
+            </option>
+            <option value="Return / Exchange Request">
+              Return / Exchange Request
+            </option>
+            <option value="Product / Styling Query">
+              Product / Styling Query
+            </option>
+          </select>
+
+          <textarea
+            id="contactMessage"
+            placeholder="Write your message (include Order ID if asking about an order)..."
+            rows="5"
+            required
+          ></textarea>
+
+          <button type="submit" id="contactSubmitBtn">Send Message</button>
+        </form>
+
+        <p id="msg"></p>
+      </div>
+    </section>
+
+    <div class="contact-footer-links">
+      <a href="/">Home</a>
+      <a href="/blogs.html">Blogs</a>
+      <a href="/contact.html" class="active">Contact Us</a>
+      <a href="/pages/shipping.html">Shipping</a>
+      <a href="/pages/returns.html">Returns</a>
+      <a href="/pages/about.html">About Us</a>
+      <a href="/pages/faq.html">FAQs</a>
+      <a href="/pages/privacy-policy.html">Privacy Policy</a>
+      <a href="/pages/terms.html">Terms &amp; Conditions</a>
+    </div>
+
+    <script>
+      async function loadContactDetails() {
+        try {
+          const res = await fetch("/api/pages/contact");
+          const data = await res.json();
+          if (!res.ok || !data.success || !data.page) return;
+
+          const p = data.page;
+          const c = p.contactInfo || {};
+
+          if (p.title) {
+            document.title = `${p.title} | Bella Seven Jewellery`;
+            document.getElementById("contactTitle").textContent = p.title;
+          }
+          if (p.eyebrow) {
+            document.getElementById("contactEyebrow").textContent = p.eyebrow;
+          }
+          if (p.subtitle) {
+            document.getElementById("contactSubtitle").textContent = p.subtitle;
+          }
+
+          const emailEl = document.getElementById("contactEmailLink");
+          if (emailEl && c.email) {
+            emailEl.textContent = c.email;
+            emailEl.href = `mailto:${c.email}`;
+          }
+
+          const phoneEl = document.getElementById("contactPhoneLink");
+          if (phoneEl && c.phone) {
+            phoneEl.textContent = c.phone;
+            phoneEl.href = `tel:${c.phone.replace(/\s+/g, "")}`;
+          }
+
+          const addrEl = document.getElementById("contactAddressText");
+          if (addrEl && c.address) {
+            addrEl.textContent = c.address;
+          }
+
+          const hoursEl = document.getElementById("contactHoursText");
+          if (hoursEl && c.hours) {
+            hoursEl.textContent = c.hours;
+          }
+
+          const waEl = document.getElementById("contactWhatsappLink");
+          if (waEl && c.whatsappNumber) {
+            const digits = c.whatsappNumber.replace(/\D/g, "");
+            waEl.href = `https://wa.me/${digits}?text=Hi%20Bella%20Seven%20I%20have%20a%20query`;
+          }
+
+          const igEl = document.getElementById("contactInstagramLink");
+          if (igEl) {
+            if (c.instagramUrl) {
+              igEl.href = c.instagramUrl;
+              igEl.style.display = "inline-flex";
+            } else {
+              igEl.style.display = "none";
+            }
+          }
+        } catch (err) {
+          console.error("Failed to load contact page info:", err);
+        }
+      }
+
+      loadContactDetails();
+
+      document
+        .getElementById("contactForm")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+          const btn = document.getElementById("contactSubmitBtn");
+          const msgEl = document.getElementById("msg");
+
+          btn.disabled = true;
+          btn.textContent = "Sending...";
+          msgEl.textContent = "";
+          msgEl.className = "";
+
+          try {
+            const payload = {
+              name: document.getElementById("contactName").value.trim(),
+              phone: document.getElementById("contactPhone").value.trim(),
+              email: document.getElementById("contactEmail").value.trim(),
+              subject: document.getElementById("contactSubject").value,
+              message: document.getElementById("contactMessage").value.trim(),
+            };
+
+            const res = await fetch("/api/contact", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            });
+
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+              throw new Error(data.message || "Unable to send message");
+            }
+
+            msgEl.textContent = data.message;
+            msgEl.className = "success";
+            this.reset();
+          } catch (err) {
+            msgEl.textContent = err.message || "Something went wrong.";
+            msgEl.className = "error";
+          } finally {
+            btn.disabled = false;
+            btn.textContent = "Send Message";
+          }
+        });
+    </script>
+    <script src="/js/store-header.js?v=20261223b"></script>
+    <script src="/js/ai-chat.js?v=20261203a"></script>
+    <script src="/js/store-footer.js?v=20261203a"></script>
+  </body>
+</html>

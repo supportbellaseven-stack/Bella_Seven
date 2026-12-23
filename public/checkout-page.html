@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Secure Checkout — Bella Seven</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/css/global.css" />
+    <link rel="stylesheet" href="/css/navbar.css?v=20261223b" />
+    <link rel="stylesheet" href="/css/home.css?v=20261223b" />
+    <link rel="stylesheet" href="css/checkout-page.css?v=20261223a" />
+
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+  </head>
+
+  <body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <a href="/" class="logo" aria-label="Bella Seven Home">
+        <img
+          src="/images/logo/bella logo ( social media ).png"
+          alt="Bella Seven"
+          class="logo-img"
+        />
+      </a>
+
+      <div class="menu-toggle" onclick="toggleMenu(event)">☰</div>
+      <div id="overlay" onclick="closeMenu()"></div>
+
+      <div class="header-right-actions">
+        <div class="header-search-wrap" id="headerSearchWrap">
+          <div class="header-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input
+              type="text"
+              id="headerSearchInput"
+              placeholder="Search jewellery..."
+              autocomplete="off"
+            />
+            <button
+              type="button"
+              id="headerSearchClear"
+              class="header-search-clear"
+              aria-label="Clear search"
+            >
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            id="headerSearchToggle"
+            class="header-icon-btn"
+            aria-label="Search"
+            title="Search"
+          >
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
+
+          <div
+            class="header-search-dropdown"
+            id="headerSearchDropdown"
+          ></div>
+        </div>
+
+        <a
+          href="/"
+          class="header-icon-btn"
+          aria-label="Home"
+          title="Back to Home"
+        >
+          <i class="fa-solid fa-house"></i>
+        </a>
+
+        <a
+          href="/pages/profile.html"
+          id="headerProfileBtn"
+          class="header-profile-btn"
+          title="My Profile"
+        >
+          <i class="fa-regular fa-user"></i>
+        </a>
+      </div>
+
+      <!-- SIDEBAR -->
+      <div class="sidebar" id="sidebar">
+        <span class="close-btn" onclick="closeMenu()">
+          <i class="fa-solid fa-xmark"></i>
+        </span>
+
+        <div id="authArea"></div>
+        <hr class="sidebar-divider" />
+
+        <a href="/" data-page="home">
+          <i class="fa-solid fa-house"></i>
+          Home
+        </a>
+
+        <a href="/shop.html" data-page="shop">
+          <i class="fa-solid fa-store"></i>
+          Shop
+        </a>
+
+        <a href="/blogs.html" data-page="blogs">
+          <i class="fa-regular fa-newspaper"></i>
+          Blogs
+        </a>
+
+        <a href="/wishlist.html" data-page="wishlist">
+          <i class="fa-solid fa-heart"></i>
+          Wishlist
+          <span id="wishlistBadge" class="menu-badge">0</span>
+        </a>
+
+        <a href="/cart.html" data-page="cart">
+          <i class="fa-solid fa-cart-shopping"></i>
+          Cart
+          <span id="cartBadge" class="menu-badge">0</span>
+        </a>
+
+        <a href="/pages/my-orders.html" data-page="my orders">
+          <i class="fa-solid fa-box"></i>
+          My Orders
+        </a>
+
+        <a href="/pages/profile.html" data-page="my profile">
+          <i class="fa-solid fa-user"></i>
+          My Profile
+        </a>
+
+        <a href="/contact.html" data-page="contact us">
+          <i class="fa-solid fa-phone"></i>
+          Contact Us
+        </a>
+
+        <a href="/pages/about.html" data-page="about us">
+          <i class="fa-solid fa-circle-info"></i>
+          About Us
+        </a>
+
+        <hr class="sidebar-divider" />
+
+        <div id="authActionArea"></div>
+      </div>
+    </nav>
+
+    <!-- HOMEPAGE OFFER BAR -->
+    <div id="homepageOfferBar" class="homepage-offer-bar" style="display: none">
+      <div class="homepage-offer-track">
+        <div id="homepageOfferContent" class="homepage-offer-content"></div>
+        <div
+          id="homepageOfferContentClone"
+          class="homepage-offer-content"
+          aria-hidden="true"
+        ></div>
+      </div>
+    </div>
+
+    <main class="checkout-main" id="checkoutMain">
+      <div class="checkout-page-shell">
+        <!-- Top Row: Back + Breadcrumb -->
+        <div class="checkout-topbar">
+          <button
+            type="button"
+            id="checkoutBackBtn"
+            class="checkout-back-btn"
+            aria-label="Go back"
+          >
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Bag</span>
+          </button>
+
+          <nav class="checkout-breadcrumb" aria-label="Breadcrumb">
+            <a href="/">Home</a>
+            <span class="ck-bread-sep">/</span>
+            <a href="/cart.html">Bag</a>
+            <span class="ck-bread-sep">/</span>
+            <span aria-current="page">Checkout</span>
+          </nav>
+        </div>
+
+        <!-- Luxury Editorial Header + 3-Step Indicator -->
+        <header class="checkout-hero">
+          <span class="ck-eyebrow">SECURE CHECKOUT</span>
+          <h1 class="ck-title">Complete Your Order</h1>
+          <div class="ck-divider" aria-hidden="true">
+            <span></span>
+            <i class="ck-diamond"></i>
+            <span></span>
+          </div>
+
+          <ol class="ck-steps" aria-label="Checkout Progress">
+            <li class="ck-step is-done">
+              <a href="/cart.html">
+                <span class="ck-step-num"><i class="fa-solid fa-check"></i></span>
+                <span>Bag</span>
+              </a>
+            </li>
+            <li class="ck-step-line is-done" aria-hidden="true"></li>
+            <li class="ck-step is-active">
+              <span class="ck-step-num">2</span>
+              <span>Checkout</span>
+            </li>
+            <li class="ck-step-line" aria-hidden="true"></li>
+            <li class="ck-step">
+              <span class="ck-step-num">3</span>
+              <span>Confirm</span>
+            </li>
+          </ol>
+        </header>
+
+        <!-- Main 2-Column Checkout Layout -->
+        <div class="checkout-wrapper">
+          <!-- LEFT COLUMN: STRUCTURED DELIVERY STEPS -->
+          <div class="checkout-left">
+            <!-- Saved Profile Autofill Banner -->
+            <div
+              id="savedProfileBanner"
+              class="saved-profile-banner"
+              style="display: none"
+            >
+              <div class="saved-profile-info">
+                <strong id="savedProfileHeading">
+                  <i class="fa-solid fa-circle-check"></i>
+                  Auto-filled from your Saved Profile
+                </strong>
+                <p id="savedProfileSummary"></p>
+              </div>
+              <div class="saved-profile-actions">
+                <button
+                  type="button"
+                  id="toggleEditDetailsBtn"
+                  class="edit-details-btn"
+                  style="display: none"
+                >
+                  ✎ Edit Details
+                </button>
+                <button
+                  type="button"
+                  id="saveProfileChangesBtn"
+                  class="save-profile-inline-btn"
+                  style="display: none"
+                >
+                  Save Changes to Profile
+                </button>
+                <button
+                  type="button"
+                  id="resetProfileDetailsBtn"
+                  class="reset-profile-inline-btn"
+                  style="display: none"
+                >
+                  Reset
+                </button>
+              </div>
+              <p
+                id="profileSaveStatus"
+                class="profile-save-status"
+                aria-live="polite"
+              ></p>
+            </div>
+
+            <!-- SECTION 01: CONTACT INFORMATION -->
+            <section class="ck-section-card">
+              <div class="ck-section-head">
+                <span class="ck-section-num">01</span>
+                <div>
+                  <h2 class="ck-section-title">Contact Information</h2>
+                  <p class="ck-section-sub">
+                    We'll send order updates and delivery alerts here.
+                  </p>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="form-group">
+                  <label for="fullname">
+                    Full Name <span class="ck-req">*</span>
+                  </label>
+                  <div class="ck-input-wrap">
+                    <i class="fa-regular fa-user ck-input-icon"></i>
+                    <input
+                      type="text"
+                      id="fullname"
+                      name="fullname"
+                      placeholder="Enter your full name"
+                      autocomplete="name"
+                      maxlength="100"
+                    />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="mobile">
+                    Mobile Number <span class="ck-req">*</span>
+                  </label>
+                  <div class="ck-input-wrap">
+                    <i class="fa-solid fa-phone ck-input-icon"></i>
+                    <input
+                      type="tel"
+                      id="mobile"
+                      name="mobile"
+                      placeholder="10-digit mobile number"
+                      inputmode="numeric"
+                      autocomplete="tel"
+                      maxlength="10"
+                    />
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- SECTION 02: SHIPPING ADDRESS -->
+            <section class="ck-section-card">
+              <div class="ck-section-head">
+                <span class="ck-section-num">02</span>
+                <div>
+                  <h2 class="ck-section-title">Shipping Address</h2>
+                  <p class="ck-section-sub">
+                    Verify your PIN code to unlock serviceability &amp; area
+                    selection.
+                  </p>
+                </div>
+              </div>
+
+              <!-- PIN Verification -->
+              <div class="form-group">
+                <label for="pincode">
+                  PIN Code <span class="ck-req">*</span>
+                </label>
+
+                <div class="pincode-input-row">
+                  <div class="ck-input-wrap ck-pin-wrap">
+                    <i class="fa-solid fa-location-dot ck-input-icon"></i>
+                    <input
+                      type="text"
+                      id="pincode"
+                      name="pincode"
+                      placeholder="Enter 6-digit PIN code"
+                      inputmode="numeric"
+                      autocomplete="postal-code"
+                      maxlength="6"
+                    />
+                  </div>
+
+                  <button type="button" id="verifyPincodeBtn">Verify PIN</button>
+                </div>
+
+                <p id="pincodeStatus" aria-live="polite">
+                  Enter your PIN code to find your delivery area.
+                </p>
+              </div>
+
+              <!-- Locality -->
+              <div class="form-group">
+                <label for="locality">
+                  Locality / Area <span class="ck-req">*</span>
+                </label>
+                <div class="ck-input-wrap">
+                  <i class="fa-solid fa-map-pin ck-input-icon"></i>
+                  <select
+                    id="locality"
+                    name="locality"
+                    autocomplete="address-level3"
+                    disabled
+                  >
+                    <option value="">First verify your PIN code</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="form-group">
+                  <label for="district">District</label>
+                  <input
+                    type="text"
+                    id="district"
+                    name="district"
+                    placeholder="Auto-filled after PIN verification"
+                    autocomplete="address-level2"
+                    maxlength="100"
+                    readonly
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label for="state">State</label>
+                  <input
+                    type="text"
+                    id="state"
+                    name="state"
+                    placeholder="Auto-filled after PIN verification"
+                    autocomplete="address-level1"
+                    maxlength="100"
+                    readonly
+                  />
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="form-group">
+                  <label for="houseNumber">
+                    House / Flat / Building <span class="ck-req">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="houseNumber"
+                    name="houseNumber"
+                    placeholder="House no., flat or building name"
+                    autocomplete="address-line1"
+                    maxlength="100"
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label for="street">
+                    Street / Road / Area <span class="ck-req">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="street"
+                    name="street"
+                    placeholder="Street, road or colony"
+                    autocomplete="address-line2"
+                    maxlength="150"
+                  />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="landmark">
+                  Landmark <span class="ck-opt">(Optional)</span>
+                </label>
+                <input
+                  type="text"
+                  id="landmark"
+                  name="landmark"
+                  placeholder="Nearby shop, temple, school or landmark"
+                  autocomplete="off"
+                  maxlength="150"
+                />
+              </div>
+
+              <div class="form-group ck-mb-0">
+                <label for="address">
+                  Delivery Instructions <span class="ck-opt">(Optional)</span>
+                </label>
+                <textarea
+                  id="address"
+                  name="address"
+                  placeholder="Gate code, preferred delivery time, or helpful notes..."
+                  autocomplete="off"
+                  maxlength="500"
+                ></textarea>
+              </div>
+            </section>
+
+            <!-- SECTION 03: DELIVERY LOCATION MAP -->
+            <section class="ck-section-card location-section">
+              <div class="ck-section-head">
+                <span class="ck-section-num">03</span>
+                <div>
+                  <h2 class="ck-section-title">Pin Delivery Location</h2>
+                  <p class="ck-section-sub">
+                    Tap the map or use GPS so our courier finds your doorstep
+                    effortlessly.
+                  </p>
+                </div>
+              </div>
+
+              <div class="ck-map-toolbar">
+                <button type="button" id="locateMeBtn">
+                  <i class="fa-solid fa-crosshairs"></i>
+                  <span>Use My Current Location</span>
+                </button>
+                <span class="ck-map-hint">
+                  <i class="fa-regular fa-hand-pointer"></i>
+                  Drag marker to fine-tune
+                </span>
+              </div>
+
+              <div
+                id="deliveryMap"
+                role="application"
+                aria-label="Select your delivery location on the map"
+              ></div>
+
+              <p id="mapStatus" aria-live="polite">
+                Please select your delivery location on the map.
+              </p>
+
+              <input type="hidden" id="latitude" />
+              <input type="hidden" id="longitude" />
+            </section>
+          </div>
+
+          <!-- RIGHT COLUMN: STICKY ORDER SUMMARY -->
+          <aside class="checkout-right">
+            <div class="ck-summary-card">
+              <div class="ck-summary-head">
+                <h2 class="ck-summary-title">Order Summary</h2>
+                <a href="/cart.html" class="ck-edit-bag-link">Edit Bag</a>
+              </div>
+
+              <!-- Cart Items with Thumbnails -->
+              <div id="summary-items" class="ck-summary-items"></div>
+
+              <!-- Coupon Section -->
+              <div class="ck-coupon-section">
+                <label for="couponInput" class="ck-coupon-label">
+                  <i class="fa-solid fa-tag"></i>
+                  Have a coupon code?
+                </label>
+                <div class="coupon-box">
+                  <input
+                    type="text"
+                    placeholder="Enter code (e.g. BELLA5)"
+                    id="couponInput"
+                    maxlength="50"
+                    autocomplete="off"
+                  />
+                  <button type="button" id="applyCoupon">Apply</button>
+                  <button
+                    type="button"
+                    id="removeCouponBtn"
+                    class="remove-coupon-btn"
+                    style="display: none"
+                  >
+                    Remove
+                  </button>
+                </div>
+                <p
+                  id="couponStatus"
+                  class="coupon-status-msg"
+                  aria-live="polite"
+                ></p>
+              </div>
+
+              <!-- Price Breakdown -->
+              <div class="price-breakdown">
+                <div>
+                  <span>Subtotal</span>
+                  <span id="subtotal">₹0.00</span>
+                </div>
+
+                <div>
+                  <span>GST (3%)</span>
+                  <span id="gst">₹0.00</span>
+                </div>
+
+                <div class="ck-discount-row">
+                  <span>
+                    Discount
+                    <button
+                      type="button"
+                      id="discountRemoveBtn"
+                      class="discount-remove-link"
+                      style="display: none"
+                    >
+                      Remove
+                    </button>
+                  </span>
+                  <span id="discount">- ₹0.00</span>
+                </div>
+
+                <div class="ck-shipping-row">
+                  <span>Delivery</span>
+                  <span class="ck-insured-tag">Insured</span>
+                </div>
+
+                <div class="grand-total">
+                  <div class="ck-gt-label">
+                    <span>Grand Total</span>
+                    <small>Inclusive of taxes</small>
+                  </div>
+                  <span id="grandTotal">₹0.00</span>
+                </div>
+              </div>
+
+              <!-- Payment Method Selection -->
+              <div class="payment-box">
+                <h3>Payment Method</h3>
+
+                <label class="payment-option">
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value="COD"
+                    checked
+                  />
+                  <span class="ck-pay-icon">
+                    <i class="fa-solid fa-money-bill-wave"></i>
+                  </span>
+                  <span class="ck-pay-copy">
+                    <strong>Cash on Delivery</strong>
+                    <small>Pay conveniently when your parcel arrives.</small>
+                  </span>
+                </label>
+
+                <label class="payment-option">
+                  <input type="radio" name="paymentMethod" value="Razorpay" />
+                  <span class="ck-pay-icon">
+                    <i class="fa-solid fa-credit-card"></i>
+                  </span>
+                  <span class="ck-pay-copy">
+                    <strong>Online Payment</strong>
+                    <small>UPI · Cards · Net Banking · Wallets</small>
+                  </span>
+                  <span class="ck-pay-badge">Fast</span>
+                </label>
+              </div>
+
+              <!-- Place Order Button -->
+              <button type="button" class="place-order-btn">
+                <i class="fa-solid fa-lock"></i>
+                <span class="ck-btn-label">Place Order</span>
+              </button>
+
+              <!-- Compact Trust Guarantees -->
+              <div class="ck-trust-grid">
+                <div>
+                  <i class="fa-solid fa-shield-halved"></i>
+                  <span>SSL Secured</span>
+                </div>
+                <div>
+                  <i class="fa-solid fa-gem"></i>
+                  <span>Authentic Craft</span>
+                </div>
+                <div>
+                  <i class="fa-solid fa-truck-fast"></i>
+                  <span>Safe Delivery</span>
+                </div>
+                <div>
+                  <i class="fa-solid fa-rotate-left"></i>
+                  <span>7-Day Returns</span>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </main>
+
+    <!-- Custom Validation / Feedback Toast -->
+    <div id="checkoutToast" class="ck-toast" role="alert" aria-live="assertive"></div>
+
+    <!-- EXTERNAL SCRIPTS -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script src="js/checkout-page.js?v=20261223a"></script>
+    <script src="/js/homepage-offer.js?v=20261223b"></script>
+    <script src="/js/header-actions.js?v=20261223b"></script>
+    <script src="/js/store-footer.js?v=20261203a"></script>
+  </body>
+</html>

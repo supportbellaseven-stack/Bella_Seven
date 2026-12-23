@@ -1,0 +1,382 @@
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap");
+
+/* =========================
+   RESET
+========================= */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+
+    min-height:100vh;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    font-family:"Poppins",sans-serif;
+
+    background:
+        linear-gradient(
+            rgba(0,0,0,.35),
+            rgba(0,0,0,.35)
+        ),
+        url("../images/logo/login-background-page.png");
+
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+
+    overflow-x:hidden;
+}
+
+/* =========================
+   MAIN CONTAINER
+========================= */
+
+.otp-container{
+
+    width:100%;
+    min-height:100vh;
+
+    display:flex;
+    justify-content:center;
+    align-items:flex-end;
+
+    padding-bottom:30px;
+}
+
+/* =========================
+   GLASS CARD
+========================= */
+
+.otp-box{
+
+    width:min(92vw,430px);
+
+    padding:42px 35px;
+
+    text-align:center;
+
+    border-radius:28px;
+
+    background:rgba(255,255,255,.10);
+
+    backdrop-filter:blur(24px);
+
+    border:1px solid rgba(255,255,255,.18);
+
+    box-shadow:
+        0 25px 70px rgba(0,0,0,.45),
+        0 0 40px rgba(212,175,55,.10);
+
+    transition:.35s;
+}
+
+.otp-box:hover{
+
+    transform:translateY(-4px);
+
+    box-shadow:
+        0 30px 80px rgba(0,0,0,.45),
+        0 0 55px rgba(212,175,55,.18);
+}
+
+/* =========================
+   LOGO
+========================= */
+
+.otp-logo{
+
+    width:90px;
+
+    margin-bottom:15px;
+}
+
+/* =========================
+   TITLE
+========================= */
+
+.otp-box h2{
+
+    font-family:"Playfair Display",serif;
+
+    color:white;
+
+    font-size:42px;
+
+    margin-bottom:12px;
+}
+
+.subtitle{
+
+    color:#ddd;
+
+    font-size:14px;
+
+    line-height:1.6;
+
+    margin-bottom:10px;
+}
+
+.email{
+
+    color:#d4af37;
+
+    font-size:15px;
+
+    margin-bottom:30px;
+
+    font-weight:600;
+}
+
+/* =========================
+   OTP INPUTS
+========================= */
+
+.otp-inputs{
+
+    display:flex;
+
+    justify-content:center;
+
+    gap:12px;
+
+    margin-bottom:30px;
+}
+
+.otp-input{
+
+    width:55px;
+
+    height:60px;
+
+    border-radius:16px;
+
+    border:1px solid rgba(255,255,255,.18);
+
+    background:rgba(255,255,255,.08);
+
+    color:white;
+
+    text-align:center;
+
+    font-size:24px;
+
+    font-weight:700;
+
+    outline:none;
+
+    transition:.3s;
+}
+
+.otp-input:focus{
+
+    border-color:#d4af37;
+
+    box-shadow:0 0 20px rgba(212,175,55,.25);
+
+    transform:translateY(-2px);
+}
+
+/* =========================
+   BUTTON
+========================= */
+
+#verifyBtn{
+
+    width:100%;
+
+    height:56px;
+
+    border:none;
+
+    border-radius:999px;
+
+    cursor:pointer;
+
+    font-size:16px;
+
+    font-weight:700;
+
+    color:#111;
+
+    background:
+        linear-gradient(
+            135deg,
+            #d4af37,
+            #f6dc85
+        );
+
+    transition:.3s;
+
+    box-shadow:
+        0 12px 28px rgba(212,175,55,.28);
+}
+
+#verifyBtn:hover{
+
+    transform:translateY(-3px);
+
+    box-shadow:
+        0 18px 38px rgba(212,175,55,.35);
+}
+
+/* =========================
+   TIMER
+========================= */
+
+.timer{
+
+    margin-top:22px;
+
+    color:#ddd;
+
+    font-size:14px;
+}
+
+#countdown{
+
+    color:#d4af37;
+
+    font-weight:700;
+}
+
+/* =========================
+   RESEND BUTTON
+========================= */
+
+.resend-btn{
+
+    margin-top:15px;
+
+    background:none;
+
+    border:none;
+
+    color:#d4af37;
+
+    cursor:pointer;
+
+    font-weight:600;
+
+    font-size:15px;
+}
+
+.resend-btn:disabled{
+
+    color:#777;
+
+    cursor:not-allowed;
+}
+
+/* =========================
+   BACK LOGIN
+========================= */
+
+.back-login{
+
+    display:block;
+
+    margin-top:25px;
+
+    color:white;
+
+    text-decoration:none;
+
+    font-size:14px;
+}
+
+.back-login:hover{
+
+    color:#d4af37;
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media(max-width:768px){
+
+body{
+
+background:
+linear-gradient(
+rgba(0,0,0,.30),
+rgba(0,0,0,.30)
+),
+url("../images/logo/mobile-login-page.png");
+
+background-size:cover;
+background-position:center;
+background-repeat:no-repeat;
+
+}
+
+.otp-container{
+
+padding:25px;
+
+align-items:center;
+
+}
+
+.otp-box{
+
+width:82%;
+
+max-width:320px;
+
+padding:28px 12px;
+
+transform:translateY(30px);
+
+}
+
+.otp-box h2{
+
+font-size:34px;
+
+}
+
+.subtitle{
+
+font-size:13px;
+
+}
+
+.email{
+
+font-size:14px;
+
+}
+
+.otp-inputs{
+
+gap:8px;
+
+}
+
+.otp-input{
+
+width:42px;
+
+height:48px;
+
+font-size:20px;
+
+}
+
+#verifyBtn{
+
+height:50px;
+
+font-size:15px;
+
+}
+
+}

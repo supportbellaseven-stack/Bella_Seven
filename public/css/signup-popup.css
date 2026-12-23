@@ -1,0 +1,342 @@
+/* ============================================= */
+/* BELLA SEVEN - 10s TIMED SIGNUP POPUP          */
+/* ============================================= */
+
+.bella-signup-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(6, 20, 16, 0.62);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+
+.bella-signup-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.bella-signup-modal {
+  position: relative;
+  width: min(92vw, 410px);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 6px;
+  padding: 26px 26px 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  text-align: center;
+  font-family: "Poppins", Arial, sans-serif;
+  color: #1f2937;
+  transform: translateY(14px) scale(0.97);
+  transition: transform 0.28s ease;
+}
+
+.bella-signup-overlay.is-open .bella-signup-modal {
+  transform: translateY(0) scale(1);
+}
+
+.bella-signup-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  color: #2c3e35;
+  font-size: 22px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.bella-signup-close:hover {
+  background: rgba(11, 61, 46, 0.08);
+  color: #0b3d2e;
+}
+
+.bella-signup-title {
+  margin: 2px 20px 14px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #0b3d2e;
+  letter-spacing: 0.2px;
+}
+
+.bella-signup-image-wrap {
+  width: 100%;
+  height: 185px;
+  margin-bottom: 14px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #f5f2eb;
+}
+
+.bella-signup-image-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.bella-signup-offer {
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: #0b3d2e;
+  line-height: 1.35;
+}
+
+.bella-signup-plus {
+  margin: 3px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0b3d2e;
+}
+
+.bella-signup-sub {
+  margin: 0 0 14px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #374151;
+}
+
+.bella-signup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bella-signup-input {
+  width: 100%;
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  background: #eff1f3;
+  font-family: inherit;
+  font-size: 13px;
+  color: #111827;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.bella-signup-input::placeholder {
+  color: #6b7280;
+}
+
+.bella-signup-input:focus {
+  border-color: #0b3d2e;
+  background: #ffffff;
+}
+
+.bella-signup-phone-group {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  height: 42px;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  background: #eff1f3;
+  overflow: hidden;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.bella-signup-phone-group:focus-within {
+  border-color: #0b3d2e;
+  background: #ffffff;
+}
+
+.bella-signup-country-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px;
+  background: #e5e7eb;
+  color: #1f2937;
+  font-size: 12.5px;
+  font-weight: 600;
+  border-right: 1px solid #d1d5db;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.bella-signup-country-tag {
+  font-size: 10px;
+  font-weight: 700;
+  color: #4b5563;
+  letter-spacing: 0.4px;
+}
+
+.bella-signup-phone-group input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 13px;
+  color: #111827;
+  outline: none;
+}
+
+.bella-signup-phone-group input::placeholder {
+  color: #6b7280;
+}
+
+.bella-signup-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.bella-signup-password-wrap .bella-signup-input {
+  padding-right: 40px;
+}
+
+.bella-signup-eye-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: #6b7280;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.bella-signup-eye-btn:hover {
+  color: #0b3d2e;
+}
+
+.bella-signup-error {
+  min-height: 0;
+  font-size: 12px;
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 4px;
+  padding: 7px 10px;
+  text-align: left;
+  display: none;
+}
+
+.bella-signup-error.is-visible {
+  display: block;
+}
+
+.bella-signup-submit {
+  width: 100%;
+  height: 43px;
+  margin-top: 2px;
+  border: none;
+  border-radius: 4px;
+  background: #0b3d2e;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+.bella-signup-submit:hover:not(:disabled) {
+  background: #125440;
+}
+
+.bella-signup-submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.bella-signup-footer-link {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: #4b5563;
+}
+
+.bella-signup-footer-link a {
+  color: #0b3d2e;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.bella-signup-footer-link a:hover {
+  text-decoration: underline;
+}
+
+.bella-signup-success-box {
+  padding: 18px 8px 10px;
+  display: none;
+}
+
+.bella-signup-success-box.is-visible {
+  display: block;
+}
+
+.bella-signup-success-icon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: rgba(11, 61, 46, 0.1);
+  color: #0b3d2e;
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bella-signup-success-box h3 {
+  margin: 0 0 6px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 20px;
+  color: #0b3d2e;
+}
+
+.bella-signup-success-box p {
+  margin: 0;
+  font-size: 13px;
+  color: #4b5563;
+}
+
+@media (max-width: 480px) {
+  .bella-signup-modal {
+    padding: 22px 18px 18px;
+  }
+
+  .bella-signup-title {
+    font-size: 20px;
+    margin-bottom: 12px;
+  }
+
+  .bella-signup-image-wrap {
+    height: 155px;
+  }
+}
+

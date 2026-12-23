@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jewellery Details | Bella Seven</title>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <link rel="stylesheet" href="/css/global.css" />
+  <link rel="stylesheet" href="/css/navbar.css?v=20261223b" />
+  <link rel="stylesheet" href="/css/home.css" />
+  <link rel="stylesheet" href="/css/product-detail.css?v=20261201b" />
+</head>
+
+<body>
+  <div id="toast"></div>
+
+  <!-- NAVBAR (Same as Homepage — NO Wishlist/Cart in Header) -->
+  <nav class="navbar">
+    <a href="/" class="logo" aria-label="Bella Seven Home">
+      <img src="/images/logo/bella logo ( social media ).png" alt="Bella Seven" class="logo-img" />
+    </a>
+
+    <div class="menu-toggle" onclick="toggleMenu(event)">☰</div>
+    <div id="overlay" onclick="closeMenu()"></div>
+
+    <!-- RIGHT SIDE: SEARCH ICON + HOME ICON + PROFILE ICON -->
+    <div class="header-right-actions">
+      <div class="header-search-wrap" id="headerSearchWrap">
+        <div class="header-search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="headerSearchInput" placeholder="Search jewellery..." autocomplete="off" />
+          <button type="button" id="headerSearchClear" class="header-search-clear" aria-label="Clear search">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <button type="button" id="headerSearchToggle" class="header-icon-btn" aria-label="Search" title="Search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+
+        <div class="header-search-dropdown" id="headerSearchDropdown"></div>
+      </div>
+
+      <a href="/" class="header-icon-btn" aria-label="Home" title="Back to Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+
+      <a href="/pages/profile.html" id="headerProfileBtn" class="header-profile-btn" title="My Profile">
+        <i class="fa-regular fa-user"></i>
+      </a>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar" id="sidebar">
+      <span class="close-btn" onclick="closeMenu()">
+        <i class="fa-solid fa-xmark"></i>
+      </span>
+
+      <div id="authArea"></div>
+      <hr class="sidebar-divider" />
+
+      <a href="/" data-page="home">
+        <i class="fa-solid fa-house"></i>
+        Home
+      </a>
+
+      <a href="/shop.html" data-page="shop">
+        <i class="fa-solid fa-store"></i>
+        Shop
+      </a>
+
+      <a href="/#new-arrivals">
+        <i class="fa-solid fa-sparkles"></i>
+        New Arrivals
+      </a>
+
+      <a href="/#best-sellers">
+        <i class="fa-solid fa-fire"></i>
+        Best Sellers
+      </a>
+
+      <a href="/wishlist.html" data-page="wishlist">
+        <i class="fa-solid fa-heart"></i>
+        Wishlist
+        <span id="wishlistBadge" class="menu-badge">0</span>
+      </a>
+
+      <a href="/cart.html" data-page="cart">
+        <i class="fa-solid fa-cart-shopping"></i>
+        Cart
+        <span id="cartBadge" class="menu-badge">0</span>
+      </a>
+
+      <a href="/pages/my-orders.html" data-page="my orders">
+        <i class="fa-solid fa-box"></i>
+        My Orders
+      </a>
+
+      <a href="/pages/profile.html" data-page="my profile">
+        <i class="fa-solid fa-user"></i>
+        My Profile
+      </a>
+
+      <a href="/contact.html" data-page="contact us">
+        <i class="fa-solid fa-phone"></i>
+        Contact Us
+      </a>
+
+      <a href="/pages/about.html" data-page="about us">
+        <i class="fa-solid fa-circle-info"></i>
+        About Us
+      </a>
+
+      <hr class="sidebar-divider" />
+
+      <div id="authActionArea"></div>
+    </div>
+  </nav>
+
+  <!-- HOMEPAGE OFFER BAR -->
+  <div id="homepageOfferBar" class="homepage-offer-bar" style="display: none">
+    <div class="homepage-offer-track">
+      <div id="homepageOfferContent" class="homepage-offer-content"></div>
+      <div id="homepageOfferContentClone" class="homepage-offer-content" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <!-- MAIN PRODUCT CONTAINER -->
+  <main class="pdp-page" id="pdpMain">
+    <div class="pdp-container">
+      <!-- BREADCRUMB -->
+      <nav class="pdp-breadcrumb" id="pdpBreadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <span id="crumbCategory">Jewellery</span>
+        <span>/</span>
+        <span id="crumbName">Loading...</span>
+      </nav>
+
+      <!-- LOADING / ERROR STATE -->
+      <div id="pdpStatusState" class="pdp-status-card">
+        Loading fine jewellery details...
+      </div>
+
+      <!-- TOP 2-COLUMN HERO -->
+      <section class="pdp-hero" id="pdpHero" style="display: none">
+        <!-- LEFT: GALLERY -->
+        <div class="pdp-gallery">
+          <div class="pdp-main-frame" id="pdpMainFrame">
+            <img id="pdpMainImg" src="" alt="Bella Seven Jewellery" />
+
+            <button type="button" id="pdpZoomBtn" class="pdp-zoom-btn" title="Enlarge image" aria-label="Enlarge image">
+              <i class="fa-solid fa-magnifying-glass-plus"></i>
+            </button>
+
+            <div class="pdp-image-overlay-badge">
+              <i class="fa-solid fa-heart"></i>
+              <span id="pdpPopularityText">Handcrafted Signature Piece</span>
+            </div>
+          </div>
+
+          <div class="pdp-thumbs" id="pdpThumbs"></div>
+        </div>
+
+        <!-- RIGHT: INFO & ACTIONS -->
+        <div class="pdp-info">
+          <div class="pdp-badges-top" id="pdpTopBadges"></div>
+
+          <h1 class="pdp-title" id="pdpTitle"></h1>
+
+          <div class="pdp-rating-inline" id="pdpRatingInline" style="display: none">
+            <span class="pdp-stars-inline" id="pdpStarsInline"></span>
+            <a href="#reviewsSection" class="pdp-rating-link" id="pdpReviewCountLink"></a>
+          </div>
+
+          <div class="pdp-price-block">
+            <div class="pdp-price-row">
+              <span class="pdp-selling-price" id="pdpSellingPrice"></span>
+              <span class="pdp-original-price" id="pdpOriginalPrice" style="display: none"></span>
+              <span class="pdp-discount-badge" id="pdpDiscountBadge" style="display: none"></span>
+            </div>
+            <p class="pdp-tax-note">
+              Incl. of all taxes. Shipping calculated at checkout.
+            </p>
+          </div>
+
+          <!-- STOCK / URGENCY INDICATOR -->
+          <div class="pdp-urgency-bar" id="pdpStockBanner">
+            <span class="pdp-pulse-dot" id="pdpPulseDot"></span>
+            <span id="pdpStockText"></span>
+          </div>
+
+          <!-- COLOR SWATCHES -->
+          <div class="pdp-color-block" id="pdpColorBlock" style="display: none">
+            <p class="pdp-label">
+              Select Color:
+              <strong id="pdpSelectedColorName"></strong>
+            </p>
+            <div class="pdp-swatches" id="pdpSwatches"></div>
+          </div>
+
+          <!-- QUANTITY + WISHLIST + SHARE -->
+          <div class="pdp-qty-wishlist-row">
+            <div>
+              <p class="pdp-label">Quantity:</p>
+              <div class="pdp-qty-stepper">
+                <button type="button" id="qtyMinus" class="pdp-qty-btn" aria-label="Decrease quantity">
+                  −
+                </button>
+                <span id="qtyValue" class="pdp-qty-val">1</span>
+                <button type="button" id="qtyPlus" class="pdp-qty-btn" aria-label="Increase quantity">
+                  +
+                </button>
+              </div>
+            </div>
+
+            <div class="pdp-side-actions">
+              <button type="button" id="pdpWishlistBtn" class="pdp-icon-square-btn" title="Add to Wishlist"
+                aria-label="Toggle Wishlist">
+                <i class="fa-regular fa-heart"></i>
+              </button>
+              <button type="button" id="pdpShareBtn" class="pdp-icon-square-btn" title="Share Product"
+                aria-label="Share Product">
+                <i class="fa-solid fa-share-nodes"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- PRIMARY ACTION BUTTONS -->
+          <div class="pdp-cta-grid">
+            <button type="button" id="addToCartBtn" class="pdp-btn-cart">
+              ADD TO CART
+            </button>
+            <button type="button" id="buyNowBtn" class="pdp-btn-buy">
+              BUY IT NOW
+            </button>
+          </div>
+
+          <!-- TRUST BADGES BOX -->
+          <div class="pdp-trust-card">
+            <div class="pdp-trust-grid">
+              <div class="pdp-trust-item">
+                <i class="fa-solid fa-truck-fast"></i>
+                <span>Free &amp; Fast Delivery</span>
+              </div>
+              <div class="pdp-trust-item">
+                <i class="fa-solid fa-hand-holding-dollar"></i>
+                <span>Cash on Delivery</span>
+              </div>
+              <div class="pdp-trust-item">
+                <i class="fa-solid fa-rotate-left"></i>
+                <span>2 Day Easy Returns &amp; Exchanges</span>
+              </div>
+              <div class="pdp-trust-item">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>Secure Payments</span>
+              </div>
+            </div>
+
+            <div class="pdp-trust-pills">
+              <div class="pdp-trust-pill">
+                <i class="fa-solid fa-award"></i>
+                <span><strong>Bella Seven</strong> Quality Assured</span>
+              </div>
+              <a href="#reviewsSection" class="pdp-trust-pill">
+                <i class="fa-solid fa-star"></i>
+                <span id="pdpTrustReviewText">Verified Customer Ratings</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- CHECK DELIVERY BY PINCODE -->
+          <div class="pdp-delivery-box">
+            <p class="pdp-delivery-heading">CHECK DELIVERY</p>
+            <div class="pdp-pincode-form">
+              <input type="text" id="pincodeInput" maxlength="6" inputmode="numeric" placeholder="Enter a PIN code" />
+              <button type="button" id="checkPincodeBtn">CHECK</button>
+            </div>
+            <p class="pdp-delivery-estimate" id="pincodeResult"></p>
+            <p class="pdp-delivery-sub" id="pincodeSubNote">
+              Enter your 6-digit PIN code for estimated delivery dates.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TABBED PRODUCT DETAILS SECTION -->
+      <section class="pdp-tabs-section" id="pdpTabsSection" style="display: none">
+        <div class="pdp-tabs-nav" role="tablist">
+          <button type="button" class="pdp-tab-btn active" data-tab="description">
+            DESCRIPTION
+          </button>
+          <button type="button" class="pdp-tab-btn" data-tab="shipping">
+            SHIPPING &amp; RETURN
+          </button>
+          <button type="button" class="pdp-tab-btn" data-tab="care">
+            JEWELLERY CARE
+          </button>
+          <button type="button" class="pdp-tab-btn" data-tab="additional">
+            ADDITIONAL INFORMATION
+          </button>
+        </div>
+
+        <div class="pdp-tab-panel active" id="tab-description"></div>
+        <div class="pdp-tab-panel" id="tab-shipping"></div>
+        <div class="pdp-tab-panel" id="tab-care"></div>
+        <div class="pdp-tab-panel" id="tab-additional"></div>
+      </section>
+
+      <!-- RELATED PRODUCTS -->
+      <section class="pdp-related-section" id="pdpRelatedSection" style="display: none">
+        <h2 class="pdp-section-heading">Related Products</h2>
+        <div class="pdp-related-grid" id="pdpRelatedGrid"></div>
+      </section>
+
+      <!-- CUSTOMER REVIEWS & RATINGS SECTION -->
+      <section class="pdp-reviews-section" id="reviewsSection" style="display: none">
+        <div class="pdp-reviews-header">
+          <div class="pdp-rating-summary-left">
+            <div class="pdp-summary-stars" id="summaryStarsDisplay"></div>
+            <div class="pdp-summary-score">
+              <strong id="summaryAvgValue">0.0</strong>
+              <span>out of 5</span>
+            </div>
+            <p class="pdp-summary-count" id="summaryTotalText">
+              Based on 0 reviews
+            </p>
+          </div>
+
+          <div class="pdp-rating-bars" id="summaryBarsContainer"></div>
+
+          <div class="pdp-review-action-box" id="reviewEligibilityBox">
+            <h3>Customer Feedback</h3>
+            <p id="reviewEligibilityText">
+              Checking verified buyer status...
+            </p>
+            <div id="reviewEligibilityActions"></div>
+          </div>
+        </div>
+
+        <!-- VERIFIED DELIVERY REVIEW FORM -->
+        <form class="pdp-review-form" id="customerReviewForm" style="display: none">
+          <h3>Write Your Verified Review</h3>
+          <div class="pdp-review-form-grid">
+            <div>
+              <label for="custReviewerName">Your Name</label>
+              <input type="text" id="custReviewerName" placeholder="Your display name" required />
+            </div>
+
+            <div>
+              <label>Your Rating</label>
+              <div class="pdp-star-picker" id="custStarPicker">
+                <button type="button" data-star="1" class="active">★</button>
+                <button type="button" data-star="2" class="active">★</button>
+                <button type="button" data-star="3" class="active">★</button>
+                <button type="button" data-star="4" class="active">★</button>
+                <button type="button" data-star="5" class="active">★</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pdp-review-field">
+            <label for="custReviewTitle">Headline (Optional)</label>
+            <input type="text" id="custReviewTitle" placeholder="Summarize your experience..." />
+          </div>
+
+          <div class="pdp-review-field">
+            <label for="custReviewComment">Your Review</label>
+            <textarea id="custReviewComment" placeholder="Share quality, finish, packaging, or styling compliments..."
+              required></textarea>
+          </div>
+
+          <button type="submit" id="submitReviewBtn" class="pdp-btn-submit-review">
+            Submit Review
+          </button>
+        </form>
+
+        <!-- REVIEWS FEED -->
+        <div class="pdp-reviews-list" id="pdpReviewsList"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- IMAGE LIGHTBOX MODAL -->
+  <div id="pdpLightbox" class="pdp-lightbox" style="display: none">
+    <button type="button" id="lightboxClose" class="pdp-lightbox-close" aria-label="Close zoom view">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+    <button type="button" id="lightboxPrev" class="pdp-lightbox-nav prev" aria-label="Previous image">
+      <i class="fa-solid fa-chevron-left"></i>
+    </button>
+    <img id="lightboxImg" src="" alt="Enlarged jewellery preview" />
+    <button type="button" id="lightboxNext" class="pdp-lightbox-nav next" aria-label="Next image">
+      <i class="fa-solid fa-chevron-right"></i>
+    </button>
+  </div>
+
+  <!-- FLOATING BUTTONS (Same as Homepage — Wishlist & Cart Floating) -->
+  <div class="floating-icons">
+    <a href="https://wa.me/919571779375?text=Hi%20Bella%20Seven%20I%20want%20to%20know%20about%20your%20jewellery%20collection"
+      target="_blank" class="floating-btn whatsapp-btn">
+      <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <a href="/wishlist.html" class="floating-btn wishlist-btn">
+      <i class="far fa-heart"></i>
+      <span id="wishlistCount">0</span>
+    </a>
+
+    <a href="/cart.html" class="floating-btn cart-floating-btn">
+      <i class="fas fa-shopping-cart"></i>
+      <span id="cartCount">0</span>
+    </a>
+  </div>
+
+  <!-- FOOTER (Same as Homepage) -->
+  <footer class="footer">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <h2>Bella Seven</h2>
+        <p>
+          Timeless luxury jewellery crafted for elegance, grace, and modern
+          royalty.
+        </p>
+        <div class="footer-socials">
+          <a href="https://instagram.com/bella_seven__" target="_blank">
+            <i class="fab fa-instagram"></i>
+          </a>
+          <a href="https://pinterest.com/" target="_blank">
+            <i class="fab fa-pinterest-p"></i>
+          </a>
+          <a href="https://wa.me/919571779375?text=Hi%20Bella%20Seven%20I%20want%20to%20know%20about%20your%20jewellery%20collection"
+            target="_blank">
+            <i class="fab fa-whatsapp"></i>
+          </a>
+          <a href="https://facebook.com/Bella Seven" target="_blank">
+            <i class="fa-brands fa-facebook-f"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <div class="footer-column">
+          <h3>Support</h3>
+          <a href="/contact.html">Contact Us</a>
+          <a href="/pages/shipping.html">Shipping</a>
+          <a href="/pages/returns.html">Returns</a>
+          <a href="/pages/faq.html">FAQs</a>
+        </div>
+
+        <div class="footer-column">
+          <h3>Company</h3>
+          <a href="/blogs.html">Blogs</a>
+          <a href="/pages/about.html">About</a>
+          <a href="/pages/privacy-policy.html">Privacy Policy</a>
+          <a href="/pages/terms.html">Terms &amp; Conditions</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-newsletter">
+      <h3>Join The Bella Seven World</h3>
+      <p>
+        Get exclusive launches, premium collections &amp; luxury offers
+        directly to your inbox.
+      </p>
+      <div class="newsletter-box">
+        <input type="email" placeholder="Enter your email" id="newsletterEmail" />
+        <button onclick="subscribeNewsletter()">
+          Unlock Exclusive Access
+        </button>
+      </div>
+    </div>
+
+    <div class="footer-trust">
+      <span>✔ Secure Checkout</span>
+      <span>✔ Premium Craftsmanship</span>
+      <span>✔ Trusted Jewellery Brand</span>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2026 Bella Seven Jewellery | All Rights Reserved</p>
+    </div>
+  </footer>
+
+  <script src="/js/product-detail-logic.js?v=20261201b"></script>
+  <script src="/js/homepage-offer.js?v=20261223b"></script>
+  <script src="/js/header-actions.js?v=20261223b"></script>
+</body>
+
+</html>

@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage Blogs — Bella Seven Admin</title>
+    <link rel="stylesheet" href="/css/admin-blogs.css" />
+  </head>
+  <body>
+    <script>
+      if (
+        localStorage.getItem("adminLoggedIn") !== "true" ||
+        !localStorage.getItem("adminToken")
+      ) {
+        window.location.href = "admin-login.html";
+      }
+    </script>
+
+    <header class="topbar">
+      <div>
+        <h1>Bella Seven Jewellery Blogs</h1>
+        <p>Create, edit, and publish style guides &amp; jewellery stories with linked products.</p>
+      </div>
+      <button class="back-btn" onclick="window.location.href='dashboard.html'">
+        ← Back to Dashboard
+      </button>
+    </header>
+
+    <main class="layout">
+      <section class="panel">
+        <h2 id="formHeading">Create Blog Article</h2>
+
+        <form id="blogForm">
+          <input type="hidden" id="editingBlogId" />
+
+          <div class="form-group">
+            <label for="blogTitle">Article Title</label>
+            <input
+              type="text"
+              id="blogTitle"
+              placeholder="e.g. Party-Ready Fashion Rings for Women That Steal the Spotlight"
+              required
+            />
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="blogCategory">Eyebrow Category</label>
+              <input
+                type="text"
+                id="blogCategory"
+                value="Artificial Jewellery"
+                placeholder="e.g. Artificial Jewellery"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="blogAuthor">Author Name</label>
+              <input
+                type="text"
+                id="blogAuthor"
+                value="Bella Seven"
+                placeholder="e.g. Bella Seven"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="blogTags">Tags (comma separated)</label>
+            <input
+              type="text"
+              id="blogTags"
+              placeholder="artificial jewellery, fashion rings, stylish rings"
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Cover Banner Image</label>
+            <div class="upload-row">
+              <button
+                type="button"
+                class="small-btn"
+                id="uploadCoverBtn"
+                onclick="document.getElementById('coverFileInput').click()"
+              >
+                Upload Cover Image
+              </button>
+              <span id="coverStatus" style="font-size: 12px; color: #9c9c9c">
+                16:9 banner photo recommended (max 8 MB)
+              </span>
+              <input
+                type="file"
+                id="coverFileInput"
+                accept="image/jpeg,image/png,image/webp,image/avif"
+                hidden
+              />
+            </div>
+            <img id="coverPreview" class="preview-banner" alt="Cover preview" />
+            <input
+              type="text"
+              id="coverImageInput"
+              style="margin-top: 8px"
+              placeholder="Cover Image URL (uploaded automatically or paste URL)"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="blogIntro">Intro Paragraphs</label>
+            <textarea
+              id="blogIntro"
+              placeholder="Write opening paragraphs introducing this jewellery topic..."
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="sectionHeading">Main Story Subheading (Optional)</label>
+            <input
+              type="text"
+              id="sectionHeading"
+              placeholder="e.g. Types of Party-Ready Stylish Rings"
+            />
+          </div>
+
+          <div class="sections-wrap">
+            <div class="sections-head">
+              <h3>Story Sections (Image + Text + Product Link)</h3>
+              <button
+                type="button"
+                class="small-btn"
+                onclick="addStorySection()"
+              >
+                + Add Section
+              </button>
+            </div>
+            <div id="sectionsContainer"></div>
+          </div>
+
+          <div class="checkbox-row">
+            <label>
+              <input type="checkbox" id="publishedFlag" checked />
+              Published (Visible on Homepage &amp; Blog Page)
+            </label>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="primary-btn" id="saveBtn">
+              Publish Blog
+            </button>
+            <button
+              type="button"
+              class="secondary-btn"
+              id="cancelEditBtn"
+              style="display: none"
+              onclick="resetForm()"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2 id="listHeading">All Blogs (0)</h2>
+        <div id="blogsList" class="blog-list">
+          <div class="empty-state">Loading blogs...</div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast"></div>
+
+    <script>
+      const token = localStorage.getItem("adminToken");
+      let productOptions = [];
+      let pendingUploads = 0;
+
+      function showToast(msg) {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 3200);
+      }
+
+      function authHeaders(json = false) {
+        const h = { Authorization: `Bearer ${token}` };
+        if (json) h["Content-Type"] = "application/json";
+        return h;
+      }
+
+      function handleUnauthorized(status) {
+        if (status === 401 || status === 403) {
+          localStorage.removeItem("adminLoggedIn");
+          localStorage.removeItem("adminToken");
+          window.location.href = "admin-login.html";
+          return true;
+        }
+        return false;
+      }
+
+      async function uploadBlogImage(file) {
+        const allowedTypes = [
+          "image/jpeg",
+          "image/jpg",
+          "image/pjpeg",
+          "image/png",
+          "image/x-png",
+          "image/webp",
+          "image/avif",
+        ];
+        if (file.type && !allowedTypes.includes(file.type.toLowerCase())) {
+          throw new Error("Only JPG, PNG, WEBP, and AVIF images are allowed.");
+        }
+        if (file.size > 8 * 1024 * 1024) {
+          throw new Error("Image must be 8 MB or smaller.");
+        }
+
+        pendingUploads++;
+        try {
+          const fd = new FormData();
+          fd.append("image", file);
+          const res = await fetch("/api/blogs/upload", {
+            method: "POST",
+            headers: authHeaders(),
+            body: fd,
+          });
+          if (handleUnauthorized(res.status)) return null;
+          const rawText = await res.text();
+          let data = {};
+          try {
+            data = JSON.parse(rawText);
+          } catch {
+            data = {};
+          }
+          if (!res.ok || !data.url) {
+            throw new Error(data.message || `Image upload failed (${res.status})`);
+          }
+          return data.url;
+        } finally {
+          pendingUploads = Math.max(0, pendingUploads - 1);
+        }
+      }
+
+      function updateCoverPreview(url) {
+        const img = document.getElementById("coverPreview");
+        if (url) {
+          img.src = url;
+          img.style.display = "block";
+        } else {
+          img.style.display = "none";
+        }
+      }
+
+      document
+        .getElementById("coverImageInput")
+        .addEventListener("input", (e) => updateCoverPreview(e.target.value.trim()));
+
+      document
+        .getElementById("coverFileInput")
+        .addEventListener("change", async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const btn = document.getElementById("uploadCoverBtn");
+          const status = document.getElementById("coverStatus");
+          btn.disabled = true;
+          status.textContent = "Uploading cover...";
+          try {
+            const url = await uploadBlogImage(file);
+            if (url) {
+              document.getElementById("coverImageInput").value = url;
+              updateCoverPreview(url);
+              status.textContent = "Cover uploaded ✓";
+            }
+          } catch (err) {
+            status.textContent = err.message || "Upload failed";
+            showToast(err.message || "Upload failed");
+          } finally {
+            btn.disabled = false;
+            e.target.value = "";
+          }
+        });
+
+      function addStorySection(sec = {}) {
+        const container = document.getElementById("sectionsContainer");
+        const index = container.children.length + 1;
+
+        const card = document.createElement("div");
+        card.className = "story-section-card";
+
+        const top = document.createElement("div");
+        top.className = "story-section-top";
+        const label = document.createElement("span");
+        label.textContent = `Section ${index}`;
+        const rmBtn = document.createElement("button");
+        rmBtn.type = "button";
+        rmBtn.className = "danger-small-btn";
+        rmBtn.textContent = "Remove";
+        rmBtn.onclick = () => card.remove();
+        top.append(label, rmBtn);
+
+        const g1 = document.createElement("div");
+        g1.className = "form-group";
+        const hInput = document.createElement("input");
+        hInput.type = "text";
+        hInput.className = "sec-heading";
+        hInput.placeholder = "Section Heading (e.g. 1. Statement Rings)";
+        hInput.value = sec.heading || "";
+        g1.appendChild(hInput);
+
+        const g2 = document.createElement("div");
+        g2.className = "form-group";
+        const bInput = document.createElement("textarea");
+        bInput.className = "sec-body";
+        bInput.placeholder = "Section paragraphs...";
+        bInput.value = sec.body || "";
+        g2.appendChild(bInput);
+
+        const g3 = document.createElement("div");
+        g3.className = "form-group";
+        const imgRow = document.createElement("div");
+        imgRow.className = "upload-row";
+        const fileIn = document.createElement("input");
+        fileIn.type = "file";
+        fileIn.accept = "image/jpeg,image/png,image/webp,image/avif";
+        fileIn.hidden = true;
+        const upBtn = document.createElement("button");
+        upBtn.type = "button";
+        upBtn.className = "small-btn";
+        upBtn.textContent = sec.image ? "Change Section Photo" : "Upload Section Photo";
+        upBtn.onclick = () => fileIn.click();
+
+        const preview = document.createElement("img");
+        preview.className = "preview-banner";
+        if (sec.image) {
+          preview.src = sec.image;
+          preview.style.display = "block";
+        }
+
+        const urlIn = document.createElement("input");
+        urlIn.type = "text";
+        urlIn.className = "sec-image";
+        urlIn.style.marginTop = "8px";
+        urlIn.placeholder = "Section Image URL (optional)";
+        urlIn.value = sec.image || "";
+        urlIn.addEventListener("input", () => {
+          const val = urlIn.value.trim();
+          preview.style.display = val ? "block" : "none";
+          if (val) preview.src = val;
+        });
+
+        fileIn.addEventListener("change", async () => {
+          const f = fileIn.files?.[0];
+          if (!f) return;
+          upBtn.disabled = true;
+          upBtn.textContent = "Uploading...";
+          try {
+            const url = await uploadBlogImage(f);
+            if (url) {
+              urlIn.value = url;
+              preview.src = url;
+              preview.style.display = "block";
+              upBtn.textContent = "Photo Ready ✓";
+            }
+          } catch (err) {
+            showToast(err.message || "Section upload failed");
+            upBtn.textContent = "Upload Section Photo";
+          } finally {
+            upBtn.disabled = false;
+            fileIn.value = "";
+          }
+        });
+
+        imgRow.append(upBtn, fileIn);
+        g3.append(imgRow, preview, urlIn);
+
+        const g4 = document.createElement("div");
+        g4.className = "form-group";
+        const sel = document.createElement("select");
+        sel.className = "sec-product";
+        const noneOpt = document.createElement("option");
+        noneOpt.value = "";
+        noneOpt.textContent = "Link Featured Product (Optional)";
+        sel.appendChild(noneOpt);
+        productOptions.forEach((p) => {
+          const opt = document.createElement("option");
+          opt.value = p._id;
+          opt.textContent = p.name;
+          sel.appendChild(opt);
+        });
+        const existingPid =
+          sec.productId && typeof sec.productId === "object"
+            ? sec.productId._id
+            : sec.productId || "";
+        sel.value = existingPid;
+        g4.appendChild(sel);
+
+        card.append(top, g1, g2, g3, g4);
+        container.appendChild(card);
+      }
+
+      function collectSections() {
+        const cards = document.querySelectorAll(
+          "#sectionsContainer .story-section-card",
+        );
+        const list = [];
+        cards.forEach((c) => {
+          const heading = c.querySelector(".sec-heading")?.value.trim() || "";
+          const body = c.querySelector(".sec-body")?.value.trim() || "";
+          const image = c.querySelector(".sec-image")?.value.trim() || "";
+          const productId = c.querySelector(".sec-product")?.value || "";
+          if (heading || body || image) {
+            list.push({ heading, body, image, productId, ctaLabel: "Shop Now" });
+          }
+        });
+        return list;
+      }
+
+      async function loadProducts() {
+        try {
+          const res = await fetch("/api/products");
+          const data = await res.json();
+          productOptions = Array.isArray(data) ? data : [];
+          if (document.getElementById("sectionsContainer").children.length === 0) {
+            addStorySection();
+          }
+        } catch (err) {
+          console.error("Load products error:", err);
+        }
+      }
+
+      async function loadBlogs() {
+        const listEl = document.getElementById("blogsList");
+        try {
+          const res = await fetch("/api/blogs/admin/all", {
+            headers: authHeaders(),
+          });
+          if (handleUnauthorized(res.status)) return;
+          const data = await res.json();
+          const blogs = Array.isArray(data.blogs) ? data.blogs : [];
+
+          document.getElementById("listHeading").textContent =
+            `All Blogs (${blogs.length})`;
+
+          listEl.replaceChildren();
+          if (blogs.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "empty-state";
+            empty.textContent =
+              "No blogs created yet. Add your first article on the left!";
+            listEl.appendChild(empty);
+            return;
+          }
+
+          blogs.forEach((b) => {
+            const card = document.createElement("article");
+            card.className = "blog-card";
+
+            const img = document.createElement("img");
+            img.src = b.coverImage;
+            img.alt = b.title;
+
+            const info = document.createElement("div");
+
+            const badges = document.createElement("div");
+            badges.className = "badge-row";
+            const pubBadge = document.createElement("span");
+            pubBadge.className = `badge ${b.published ? "badge-pub" : "badge-draft"}`;
+            pubBadge.textContent = b.published ? "Published" : "Draft";
+            const catBadge = document.createElement("span");
+            catBadge.className = "badge";
+            catBadge.textContent = b.category || "Jewellery Journal";
+            badges.append(pubBadge, catBadge);
+
+            const title = document.createElement("h3");
+            title.className = "blog-card-title";
+            title.textContent = b.title;
+
+            const dateStr = b.publishedAt
+              ? new Date(b.publishedAt).toLocaleDateString("en-IN", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                })
+              : "";
+            const meta = document.createElement("div");
+            meta.className = "blog-card-meta";
+            meta.textContent = `By ${b.author || "Bella Seven"}${dateStr ? " • " + dateStr : ""} • ${(b.sections || []).length} section(s)`;
+
+            const actions = document.createElement("div");
+            actions.className = "blog-actions";
+
+            const viewLink = document.createElement("a");
+            viewLink.href = `/blog-detail.html?id=${encodeURIComponent(b._id)}`;
+            viewLink.target = "_blank";
+            viewLink.className = "action-btn";
+            viewLink.style.textDecoration = "none";
+            viewLink.textContent = "Preview";
+
+            const editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.className = "action-btn";
+            editBtn.textContent = "Edit";
+            editBtn.onclick = () => startEdit(b);
+
+            const toggleBtn = document.createElement("button");
+            toggleBtn.type = "button";
+            toggleBtn.className = "action-btn";
+            toggleBtn.textContent = b.published ? "Set Draft" : "Publish";
+            toggleBtn.onclick = () => togglePublish(b);
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "danger-small-btn";
+            delBtn.textContent = "Delete";
+            delBtn.onclick = () => deleteBlog(b._id);
+
+            actions.append(viewLink, editBtn, toggleBtn, delBtn);
+            info.append(badges, title, meta, actions);
+            card.append(img, info);
+            listEl.appendChild(card);
+          });
+        } catch (err) {
+          console.error("Load blogs error:", err);
+          showToast("Failed to load blogs");
+        }
+      }
+
+      function startEdit(b) {
+        document.getElementById("editingBlogId").value = b._id;
+        document.getElementById("blogTitle").value = b.title || "";
+        document.getElementById("blogCategory").value = b.category || "Artificial Jewellery";
+        document.getElementById("blogAuthor").value = b.author || "Bella Seven";
+        document.getElementById("blogTags").value = Array.isArray(b.tags) ? b.tags.join(", ") : "";
+        document.getElementById("coverImageInput").value = b.coverImage || "";
+        updateCoverPreview(b.coverImage || "");
+        document.getElementById("blogIntro").value = b.intro || "";
+        document.getElementById("sectionHeading").value = b.sectionHeading || "";
+        document.getElementById("publishedFlag").checked = Boolean(b.published);
+
+        const container = document.getElementById("sectionsContainer");
+        container.replaceChildren();
+        if (Array.isArray(b.sections) && b.sections.length > 0) {
+          b.sections.forEach((s) => addStorySection(s));
+        } else {
+          addStorySection();
+        }
+
+        document.getElementById("formHeading").textContent = "Edit Blog Article";
+        document.getElementById("saveBtn").textContent = "Update Blog";
+        document.getElementById("cancelEditBtn").style.display = "inline-block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function resetForm() {
+        document.getElementById("blogForm").reset();
+        document.getElementById("editingBlogId").value = "";
+        document.getElementById("blogCategory").value = "Artificial Jewellery";
+        document.getElementById("blogAuthor").value = "Bella Seven";
+        document.getElementById("publishedFlag").checked = true;
+        updateCoverPreview("");
+        document.getElementById("coverStatus").textContent =
+          "16:9 banner photo recommended (max 8 MB)";
+        const container = document.getElementById("sectionsContainer");
+        container.replaceChildren();
+        addStorySection();
+        document.getElementById("formHeading").textContent = "Create Blog Article";
+        document.getElementById("saveBtn").textContent = "Publish Blog";
+        document.getElementById("cancelEditBtn").style.display = "none";
+      }
+
+      async function togglePublish(b) {
+        try {
+          const res = await fetch(`/api/blogs/${b._id}`, {
+            method: "PUT",
+            headers: authHeaders(true),
+            body: JSON.stringify({ published: !b.published }),
+          });
+          if (handleUnauthorized(res.status)) return;
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || "Update failed");
+          showToast(b.published ? "Moved to Draft" : "Blog Published!");
+          await loadBlogs();
+        } catch (err) {
+          showToast(err.message || "Failed to update blog status");
+        }
+      }
+
+      async function deleteBlog(id) {
+        if (!confirm("Delete this blog article permanently?")) return;
+        try {
+          const res = await fetch(`/api/blogs/${id}`, {
+            method: "DELETE",
+            headers: authHeaders(),
+          });
+          if (handleUnauthorized(res.status)) return;
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || "Delete failed");
+          showToast("Blog deleted");
+          await loadBlogs();
+        } catch (err) {
+          showToast(err.message || "Failed to delete blog");
+        }
+      }
+
+      document
+        .getElementById("blogForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (pendingUploads > 0) {
+            showToast("Please wait until image upload finishes.");
+            return;
+          }
+
+          const editingId = document.getElementById("editingBlogId").value;
+          const payload = {
+            title: document.getElementById("blogTitle").value.trim(),
+            category: document.getElementById("blogCategory").value.trim(),
+            author: document.getElementById("blogAuthor").value.trim(),
+            tags: document.getElementById("blogTags").value,
+            coverImage: document.getElementById("coverImageInput").value.trim(),
+            intro: document.getElementById("blogIntro").value.trim(),
+            sectionHeading: document.getElementById("sectionHeading").value.trim(),
+            sections: collectSections(),
+            published: document.getElementById("publishedFlag").checked,
+          };
+
+          const url = editingId ? `/api/blogs/${editingId}` : "/api/blogs";
+          const method = editingId ? "PUT" : "POST";
+
+          try {
+            const res = await fetch(url, {
+              method,
+              headers: authHeaders(true),
+              body: JSON.stringify(payload),
+            });
+            if (handleUnauthorized(res.status)) return;
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || "Save failed");
+
+            showToast(data.message || "Blog saved!");
+            resetForm();
+            await loadBlogs();
+          } catch (err) {
+            showToast(err.message || "Unable to save blog");
+          }
+        });
+
+      Promise.all([loadProducts(), loadBlogs()]);
+    </script>
+  </body>
+</html>
+

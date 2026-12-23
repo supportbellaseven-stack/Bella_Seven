@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage Categories | Bella Seven Admin</title>
+
+    <script>
+      if (
+        localStorage.getItem("adminLoggedIn") !== "true" ||
+        !localStorage.getItem("adminToken")
+      ) {
+        window.location.href = "/admin-pages/admin-login.html";
+      }
+    </script>
+
+    <link rel="stylesheet" href="../css/admin-dashboard.css" />
+    <link rel="stylesheet" href="../css/admin-categories.css?v=20261215a" />
+  </head>
+
+  <body>
+    <main class="categories-admin-page">
+      <header class="categories-header">
+        <div>
+          <p class="categories-eyebrow">BELLA SEVEN ADMIN</p>
+          <h1>Manage Categories</h1>
+          <p>
+            Create homepage categories, upload circular category images, or
+            update existing ones.
+          </p>
+        </div>
+
+        <a href="/admin-pages/dashboard.html" class="categories-back-btn">
+          ← Back to Dashboard
+        </a>
+      </header>
+
+      <div class="categories-layout">
+        <!-- CREATE / EDIT FORM -->
+        <section class="category-form-card">
+          <h3 id="formTitle">Create Category</h3>
+
+          <form id="categoryForm">
+            <input type="hidden" id="editingCategoryId" />
+            <input type="hidden" id="categoryImageUrl" />
+            <input type="hidden" id="categoryBannerUrl" />
+
+            <div class="form-field">
+              <label for="categoryName">Category Name</label>
+              <input
+                type="text"
+                id="categoryName"
+                placeholder="e.g. Anklets, Mangalsutra"
+                required
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="displayOrder">Display Order</label>
+              <input
+                type="number"
+                id="displayOrder"
+                placeholder="1, 2, 3..."
+                min="0"
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="categoryImageFile">Category Image</label>
+              <input
+                type="file"
+                id="categoryImageFile"
+                accept="image/jpeg,image/png,image/webp,image/avif"
+              />
+
+              <div class="upload-preview-wrap">
+                <img
+                  id="categoryPreviewImg"
+                  class="circle-preview"
+                  src="/images/image/no-image.png"
+                  alt="Category preview"
+                />
+                <p id="uploadStatus" class="upload-hint">
+                  JPG, PNG or WEBP — max 5 MB.
+                </p>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="categoryBannerFile"
+                >Page Banner Image (Optional)</label
+              >
+              <input
+                type="file"
+                id="categoryBannerFile"
+                accept="image/jpeg,image/png,image/webp,image/avif"
+              />
+              <img
+                id="categoryBannerPreviewImg"
+                class="banner-preview"
+                src="/images/image/no-image.png"
+                alt="Banner preview"
+                style="display: none"
+              />
+              <div class="banner-actions-row">
+                <p id="bannerUploadStatus" class="upload-hint">
+                  Optional wide banner for category page (uses category image if
+                  empty).
+                </p>
+                <button
+                  type="button"
+                  id="clearBannerBtn"
+                  class="btn-link-clear"
+                  style="display: none"
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="categoryActive" checked />
+              <span>Show on Homepage</span>
+            </label>
+
+            <div class="form-field" style="margin-top: 12px">
+              <label
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                  gap: 8px;
+                "
+              >
+                <span>Category Group (Choose 1 Group or Normal)</span>
+                <a
+                  href="/admin-pages/menu-groups.html"
+                  style="font-size: 11.5px; color: #e8c96c; text-decoration: underline"
+                  >+ Manage Groups</a
+                >
+              </label>
+              <div id="categoryGroupRadios">
+                <label class="checkbox-row">
+                  <input type="radio" name="categoryGroup" value="" checked />
+                  <span>Normal Jewellery (Homepage Circles &amp; Shop)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="submitBtn" class="btn-gold">
+                Create Category
+              </button>
+              <button
+                type="button"
+                id="cancelEditBtn"
+                class="btn-outline"
+                style="display: none"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- CATEGORY LIST -->
+        <section class="category-list-card">
+          <h3>Existing Categories (<span id="categoryCount">0</span>)</h3>
+          <div id="categoriesGrid" class="categories-grid"></div>
+        </section>
+      </div>
+    </main>
+
+    <div id="toast"></div>
+
+    <script>
+      const token = localStorage.getItem("adminToken");
+      const form = document.getElementById("categoryForm");
+      const formTitle = document.getElementById("formTitle");
+      const editingCategoryId = document.getElementById("editingCategoryId");
+      const categoryNameInput = document.getElementById("categoryName");
+      const displayOrderInput = document.getElementById("displayOrder");
+      const categoryImageUrlInput = document.getElementById("categoryImageUrl");
+      const categoryImageFileInput =
+        document.getElementById("categoryImageFile");
+      const categoryPreviewImg = document.getElementById("categoryPreviewImg");
+      const uploadStatus = document.getElementById("uploadStatus");
+      const categoryBannerUrlInput =
+        document.getElementById("categoryBannerUrl");
+      const categoryBannerFileInput =
+        document.getElementById("categoryBannerFile");
+      const categoryBannerPreviewImg = document.getElementById(
+        "categoryBannerPreviewImg",
+      );
+      const bannerUploadStatus = document.getElementById("bannerUploadStatus");
+      const clearBannerBtn = document.getElementById("clearBannerBtn");
+      const categoryActiveInput = document.getElementById("categoryActive");
+      const categoryGroupRadios = document.getElementById(
+        "categoryGroupRadios",
+      );
+      const submitBtn = document.getElementById("submitBtn");
+      const cancelEditBtn = document.getElementById("cancelEditBtn");
+      const categoriesGrid = document.getElementById("categoriesGrid");
+      const categoryCount = document.getElementById("categoryCount");
+
+      let allCategories = [];
+      let allMenuGroups = [];
+      let isUploading = false;
+
+      function getSelectedGroupSlug() {
+        const checked = document.querySelector(
+          'input[name="categoryGroup"]:checked',
+        );
+        return checked ? checked.value.trim().toLowerCase() : "";
+      }
+
+      function setSelectedGroupSlug(slug) {
+        const targetVal = (slug || "").trim().toLowerCase();
+        const radios = document.querySelectorAll('input[name="categoryGroup"]');
+        let matched = false;
+        radios.forEach((r) => {
+          const hit = r.value.trim().toLowerCase() === targetVal;
+          r.checked = hit;
+          if (hit) matched = true;
+        });
+        if (!matched && radios[0]) radios[0].checked = true;
+      }
+
+      function renderGroupOptions(selectedSlug) {
+        if (!categoryGroupRadios) return;
+        const current =
+          selectedSlug !== undefined ? selectedSlug : getSelectedGroupSlug();
+        categoryGroupRadios.replaceChildren();
+
+        const addOption = (val, labelText) => {
+          const lbl = document.createElement("label");
+          lbl.className = "checkbox-row";
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = "categoryGroup";
+          radio.value = val;
+          radio.checked = val === current;
+          const span = document.createElement("span");
+          span.textContent = labelText;
+          lbl.append(radio, span);
+          categoryGroupRadios.appendChild(lbl);
+        };
+
+        addOption("", "Normal Jewellery (Homepage Circles & Shop)");
+        allMenuGroups.forEach((g) => {
+          addOption(g.slug, `Add to ${g.name}`);
+        });
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 3000);
+      }
+
+      function handleUnauthorized(status) {
+        if (status === 401 || status === 403) {
+          localStorage.removeItem("adminToken");
+          localStorage.removeItem("adminLoggedIn");
+          window.location.href = "/admin-pages/admin-login.html";
+          return true;
+        }
+        return false;
+      }
+
+      function resetForm() {
+        editingCategoryId.value = "";
+        categoryImageUrlInput.value = "";
+        categoryBannerUrlInput.value = "";
+        form.reset();
+        categoryActiveInput.checked = true;
+        setSelectedGroupSlug("");
+        categoryPreviewImg.src = "/images/image/no-image.png";
+        uploadStatus.textContent = "JPG, PNG or WEBP — max 5 MB.";
+        categoryBannerPreviewImg.style.display = "none";
+        categoryBannerPreviewImg.src = "/images/image/no-image.png";
+        clearBannerBtn.style.display = "none";
+        bannerUploadStatus.textContent =
+          "Optional wide banner for category page (uses category image if empty).";
+        formTitle.textContent = "Create Category";
+        submitBtn.textContent = "Create Category";
+        cancelEditBtn.style.display = "none";
+      }
+
+      cancelEditBtn.addEventListener("click", resetForm);
+
+      clearBannerBtn.addEventListener("click", () => {
+        categoryBannerUrlInput.value = "";
+        categoryBannerFileInput.value = "";
+        categoryBannerPreviewImg.style.display = "none";
+        clearBannerBtn.style.display = "none";
+        bannerUploadStatus.textContent =
+          "Banner removed (will use category image).";
+      });
+
+      categoryBannerFileInput.addEventListener("change", async () => {
+        const file = categoryBannerFileInput.files?.[0];
+        if (!file) return;
+
+        const allowedTypes = [
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "image/avif",
+        ];
+        if (!allowedTypes.includes(file.type) || file.size > 5 * 1024 * 1024) {
+          categoryBannerFileInput.value = "";
+          bannerUploadStatus.textContent =
+            "Use JPG, PNG, WEBP or AVIF up to 5 MB.";
+          return;
+        }
+
+        categoryBannerPreviewImg.src = URL.createObjectURL(file);
+        categoryBannerPreviewImg.style.display = "block";
+        bannerUploadStatus.textContent = "Uploading banner...";
+        isUploading = true;
+        submitBtn.disabled = true;
+
+        try {
+          const formData = new FormData();
+          formData.append("image", file);
+
+          const res = await fetch("/api/products/upload", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            body: formData,
+          });
+
+          if (handleUnauthorized(res.status)) return;
+
+          const data = await res.json();
+          if (!res.ok || !data.url) {
+            throw new Error(data.message || "Banner upload failed");
+          }
+
+          categoryBannerUrlInput.value = data.url;
+          categoryBannerPreviewImg.src = data.url;
+          clearBannerBtn.style.display = "inline-block";
+          bannerUploadStatus.textContent = "Banner uploaded ✓";
+        } catch (err) {
+          console.error("Banner upload error:", err);
+          bannerUploadStatus.textContent = err.message || "Upload failed.";
+        } finally {
+          isUploading = false;
+          submitBtn.disabled = false;
+        }
+      });
+
+      categoryImageFileInput.addEventListener("change", async () => {
+        const file = categoryImageFileInput.files?.[0];
+        if (!file) return;
+
+        const allowedTypes = [
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "image/avif",
+        ];
+        if (!allowedTypes.includes(file.type) || file.size > 5 * 1024 * 1024) {
+          categoryImageFileInput.value = "";
+          uploadStatus.textContent = "Use JPG, PNG, WEBP or AVIF up to 5 MB.";
+          return;
+        }
+
+        categoryPreviewImg.src = URL.createObjectURL(file);
+        uploadStatus.textContent = "Uploading image...";
+        isUploading = true;
+        submitBtn.disabled = true;
+
+        try {
+          const formData = new FormData();
+          formData.append("image", file);
+
+          const res = await fetch("/api/products/upload", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            body: formData,
+          });
+
+          if (handleUnauthorized(res.status)) return;
+
+          const data = await res.json();
+          if (!res.ok || !data.url) {
+            throw new Error(data.message || "Image upload failed");
+          }
+
+          categoryImageUrlInput.value = data.url;
+          categoryPreviewImg.src = data.url;
+          uploadStatus.textContent = "Image uploaded ✓";
+        } catch (err) {
+          console.error("Category upload error:", err);
+          uploadStatus.textContent = err.message || "Upload failed.";
+        } finally {
+          isUploading = false;
+          submitBtn.disabled = false;
+        }
+      });
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        if (isUploading) {
+          showToast("Wait for image upload to finish.");
+          return;
+        }
+
+        const id = editingCategoryId.value.trim();
+        const name = categoryNameInput.value.trim();
+        const image = categoryImageUrlInput.value.trim();
+        const bannerImage = categoryBannerUrlInput.value.trim();
+        const displayOrder = displayOrderInput.value.trim();
+        const active = categoryActiveInput.checked;
+        const groupSlug = getSelectedGroupSlug();
+        const isAccessory = groupSlug === "accessories";
+
+        if (!name) {
+          showToast("Category name is required.");
+          return;
+        }
+
+        if (!image) {
+          showToast("Please upload a category image.");
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = id ? "Updating..." : "Creating...";
+
+        try {
+          const res = await fetch(
+            id ? `/api/categories/${id}` : "/api/categories",
+            {
+              method: id ? "PUT" : "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify({
+                name,
+                image,
+                bannerImage,
+                displayOrder: displayOrder === "" ? undefined : Number(displayOrder),
+                active,
+                groupSlug,
+                isAccessory,
+              }),
+            }
+          );
+
+          if (handleUnauthorized(res.status)) return;
+
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.message || "Operation failed");
+          }
+
+          showToast(
+            data.message || (id ? "Category updated!" : "Category created!")
+          );
+          resetForm();
+          await loadCategories();
+        } catch (err) {
+          console.error("Save category error:", err);
+          showToast(err.message || "Could not save category.");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = editingCategoryId.value
+            ? "Update Category"
+            : "Create Category";
+        }
+      });
+
+      function startEdit(cat) {
+        editingCategoryId.value = cat._id;
+        categoryNameInput.value = cat.name;
+        displayOrderInput.value = cat.displayOrder ?? 0;
+        categoryImageUrlInput.value = cat.image;
+        categoryPreviewImg.src = cat.image || "/images/image/no-image.png";
+        categoryBannerUrlInput.value = cat.bannerImage || "";
+        categoryBannerFileInput.value = "";
+        if (cat.bannerImage) {
+          categoryBannerPreviewImg.src = cat.bannerImage;
+          categoryBannerPreviewImg.style.display = "block";
+          clearBannerBtn.style.display = "inline-block";
+          bannerUploadStatus.textContent =
+            "Current banner kept (upload new to replace).";
+        } else {
+          categoryBannerPreviewImg.style.display = "none";
+          clearBannerBtn.style.display = "none";
+          bannerUploadStatus.textContent =
+            "Optional wide banner for category page (uses category image if empty).";
+        }
+        categoryActiveInput.checked = cat.active !== false;
+        setSelectedGroupSlug(
+          cat.groupSlug || (cat.isAccessory ? "accessories" : ""),
+        );
+        categoryImageFileInput.value = "";
+        uploadStatus.textContent = "Current image kept (upload new to replace).";
+        formTitle.textContent = `Edit "${cat.name}"`;
+        submitBtn.textContent = "Update Category";
+        cancelEditBtn.style.display = "inline-block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      async function deleteCategory(cat) {
+        const warn =
+          cat.productCount > 0
+            ? ` "${cat.name}" has ${cat.productCount} product(s).`
+            : "";
+        if (!confirm(`Delete category "${cat.name}"?${warn}`)) return;
+
+        try {
+          const res = await fetch(`/api/categories/${cat._id}`, {
+            method: "DELETE",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+
+          if (handleUnauthorized(res.status)) return;
+
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.message || "Delete failed");
+          }
+
+          if (editingCategoryId.value === cat._id) {
+            resetForm();
+          }
+
+          showToast("Category deleted.");
+          await loadCategories();
+        } catch (err) {
+          console.error("Delete category error:", err);
+          showToast(err.message || "Could not delete category.");
+        }
+      }
+
+      function renderCategories() {
+        categoriesGrid.replaceChildren();
+        categoryCount.textContent = allCategories.length;
+
+        if (allCategories.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "empty-state";
+          empty.textContent = "No categories yet. Create your first category!";
+          categoriesGrid.appendChild(empty);
+          return;
+        }
+
+        allCategories.forEach((cat) => {
+          const card = document.createElement("div");
+          card.className = `cat-admin-item${cat.active === false ? " is-hidden" : ""}`;
+
+          const img = document.createElement("img");
+          img.src = cat.image || "/images/image/no-image.png";
+          img.alt = cat.name;
+
+          const title = document.createElement("h4");
+          title.className = "cat-admin-title";
+          title.textContent = cat.name;
+
+          const meta = document.createElement("div");
+          meta.className = "cat-admin-meta";
+
+          const orderSpan = document.createElement("span");
+          orderSpan.textContent = `Order: ${cat.displayOrder ?? 0}`;
+
+          const countSpan = document.createElement("span");
+          countSpan.textContent = `${cat.productCount || 0} products`;
+
+          const badge = document.createElement("span");
+          badge.className = `cat-badge ${cat.active === false ? "hidden" : "active"}`;
+          badge.textContent = cat.active === false ? "Hidden" : "Active";
+
+          meta.append(orderSpan, countSpan, badge);
+
+          const groupLabel =
+            cat.groupName || (cat.isAccessory ? "Accessories" : "");
+          if (cat.groupSlug || cat.isAccessory) {
+            const accBadge = document.createElement("span");
+            accBadge.className = "cat-badge accessory";
+            accBadge.textContent = groupLabel;
+            meta.appendChild(accBadge);
+          }
+
+          if (cat.bannerImage) {
+            const bannerThumb = document.createElement("img");
+            bannerThumb.src = cat.bannerImage;
+            bannerThumb.alt = `${cat.name} banner`;
+            bannerThumb.className = "cat-admin-banner-thumb";
+            card.append(img, title, bannerThumb, meta);
+          } else {
+            const bannerNote = document.createElement("span");
+            bannerNote.className = "cat-banner-note";
+            bannerNote.textContent = "Banner: Default (uses category image)";
+            card.append(img, title, meta, bannerNote);
+          }
+
+          const actions = document.createElement("div");
+          actions.className = "cat-admin-actions";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "btn-edit";
+          editBtn.textContent = "Edit";
+          editBtn.addEventListener("click", () => startEdit(cat));
+
+          const deleteBtn = document.createElement("button");
+          deleteBtn.type = "button";
+          deleteBtn.className = "btn-delete";
+          deleteBtn.textContent = "Delete";
+          deleteBtn.addEventListener("click", () => deleteCategory(cat));
+
+          actions.append(editBtn, deleteBtn);
+          card.append(actions);
+          categoriesGrid.appendChild(card);
+        });
+      }
+
+      async function loadCategories() {
+        try {
+          const [catRes, groupRes] = await Promise.all([
+            fetch("/api/categories/admin/all", {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }),
+            fetch("/api/menu-groups/admin/all", {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }),
+          ]);
+
+          if (handleUnauthorized(catRes.status) || handleUnauthorized(groupRes.status)) {
+            return;
+          }
+
+          const data = await catRes.json();
+          if (!catRes.ok) {
+            throw new Error(data.message || "Failed to load categories");
+          }
+
+          if (groupRes.ok) {
+            const groupData = await groupRes.json();
+            allMenuGroups = groupData.groups || [];
+            renderGroupOptions();
+          }
+
+          allCategories = data.categories || [];
+          renderCategories();
+        } catch (err) {
+          console.error("Load categories error:", err);
+          showToast("Failed to load categories.");
+        }
+      }
+
+      loadCategories();
+    </script>
+  </body>
+</html>
+

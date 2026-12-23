@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage Header Groups | Bella Seven Admin</title>
+
+    <script>
+      if (
+        localStorage.getItem("adminLoggedIn") !== "true" ||
+        !localStorage.getItem("adminToken")
+      ) {
+        window.location.href = "/admin-pages/admin-login.html";
+      }
+    </script>
+
+    <link rel="stylesheet" href="../css/admin-dashboard.css" />
+    <link rel="stylesheet" href="../css/admin-categories.css?v=20261215a" />
+    <style>
+      .group-admin-item {
+        background: #131313;
+        border: 1px solid rgba(198, 167, 94, 0.25);
+        border-radius: 16px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .group-admin-item.is-hidden {
+        opacity: 0.6;
+      }
+
+      .group-head-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .group-head-row h4 {
+        margin: 0;
+        font-size: 18px;
+        color: #f4d984;
+      }
+
+      .group-slug-tag {
+        font-size: 11.5px;
+        color: #b7c2ba;
+        background: rgba(255, 255, 255, 0.06);
+        padding: 3px 9px;
+        border-radius: 999px;
+      }
+
+      .group-sub {
+        margin: 0;
+        font-size: 13px;
+        color: #c5cec8;
+      }
+
+      .group-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .group-url-hint {
+        font-size: 11.5px;
+        color: #9aa79e;
+        word-break: break-all;
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="categories-admin-page">
+      <header class="categories-header">
+        <div>
+          <p class="categories-eyebrow">BELLA SEVEN ADMIN</p>
+          <h1>Header Menus &amp; Groups</h1>
+          <p>
+            Create dynamic sections like Accessories, Collections, or Bridal —
+            assign categories to them, show dropdowns in the header, and display
+            dedicated homepage sections &amp; banners.
+          </p>
+        </div>
+
+        <a href="/admin-pages/dashboard.html" class="categories-back-btn">
+          ← Back to Dashboard
+        </a>
+      </header>
+
+      <div class="categories-layout">
+        <!-- CREATE / EDIT GROUP FORM -->
+        <section class="category-form-card">
+          <h3 id="formTitle">Create Group</h3>
+
+          <form id="groupForm">
+            <input type="hidden" id="editingGroupId" />
+
+            <div class="form-field">
+              <label for="groupName">Group Name</label>
+              <input
+                type="text"
+                id="groupName"
+                placeholder="e.g. Accessories, Collections, Watches"
+                required
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="groupSubtitle">Subtitle / Short Description (Optional)</label>
+              <input
+                type="text"
+                id="groupSubtitle"
+                placeholder="e.g. Curated luxury pieces for every look"
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="displayOrder">Display Order</label>
+              <input
+                type="number"
+                id="displayOrder"
+                placeholder="1, 2, 3..."
+                min="0"
+              />
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="showInHeader" checked />
+              <span>Show Dropdown in Website Header &amp; Mobile Sidebar</span>
+            </label>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="showOnHomepage" checked />
+              <span>Show Section &amp; "All" Button on Homepage</span>
+            </label>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="excludeFromShop" checked />
+              <span>Keep Separate from Normal /shop.html</span>
+            </label>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="groupActive" checked />
+              <span>Active</span>
+            </label>
+
+            <div class="form-actions">
+              <button type="submit" id="submitBtn" class="btn-gold">
+                Create Group
+              </button>
+              <button
+                type="button"
+                id="cancelEditBtn"
+                class="btn-outline"
+                style="display: none"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- GROUPS LIST -->
+        <section class="category-list-card">
+          <h3>Existing Groups (<span id="groupCount">0</span>)</h3>
+          <div id="groupsGrid" class="categories-grid"></div>
+        </section>
+      </div>
+    </main>
+
+    <div id="toast"></div>
+
+    <script>
+      const token = localStorage.getItem("adminToken");
+      const form = document.getElementById("groupForm");
+      const formTitle = document.getElementById("formTitle");
+      const editingGroupId = document.getElementById("editingGroupId");
+      const groupNameInput = document.getElementById("groupName");
+      const groupSubtitleInput = document.getElementById("groupSubtitle");
+      const displayOrderInput = document.getElementById("displayOrder");
+      const showInHeaderInput = document.getElementById("showInHeader");
+      const showOnHomepageInput = document.getElementById("showOnHomepage");
+      const excludeFromShopInput = document.getElementById("excludeFromShop");
+      const groupActiveInput = document.getElementById("groupActive");
+      const submitBtn = document.getElementById("submitBtn");
+      const cancelEditBtn = document.getElementById("cancelEditBtn");
+      const groupsGrid = document.getElementById("groupsGrid");
+      const groupCount = document.getElementById("groupCount");
+
+      let allGroups = [];
+
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 3000);
+      }
+
+      function handleUnauthorized(status) {
+        if (status === 401 || status === 403) {
+          localStorage.removeItem("adminToken");
+          localStorage.removeItem("adminLoggedIn");
+          window.location.href = "/admin-pages/admin-login.html";
+          return true;
+        }
+        return false;
+      }
+
+      function resetForm() {
+        editingGroupId.value = "";
+        form.reset();
+        showInHeaderInput.checked = true;
+        showOnHomepageInput.checked = true;
+        excludeFromShopInput.checked = true;
+        groupActiveInput.checked = true;
+        formTitle.textContent = "Create Group";
+        submitBtn.textContent = "Create Group";
+        cancelEditBtn.style.display = "none";
+      }
+
+      cancelEditBtn.addEventListener("click", resetForm);
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const id = editingGroupId.value.trim();
+        const name = groupNameInput.value.trim();
+        if (!name) {
+          showToast("Group name is required.");
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = id ? "Updating..." : "Creating...";
+
+        try {
+          const orderVal = displayOrderInput.value.trim();
+          const res = await fetch(
+            id ? `/api/menu-groups/${id}` : "/api/menu-groups",
+            {
+              method: id ? "PUT" : "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify({
+                name,
+                subtitle: groupSubtitleInput.value.trim(),
+                displayOrder: orderVal === "" ? undefined : Number(orderVal),
+                showInHeader: showInHeaderInput.checked,
+                showOnHomepage: showOnHomepageInput.checked,
+                excludeFromShop: excludeFromShopInput.checked,
+                active: groupActiveInput.checked,
+              }),
+            }
+          );
+
+          if (handleUnauthorized(res.status)) return;
+
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.message || "Operation failed");
+          }
+
+          showToast(
+            data.message || (id ? "Group updated!" : "Group created!")
+          );
+          resetForm();
+          await loadGroups();
+        } catch (err) {
+          console.error("Save group error:", err);
+          showToast(err.message || "Could not save group.");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = editingGroupId.value
+            ? "Update Group"
+            : "Create Group";
+        }
+      });
+
+      function startEdit(group) {
+        editingGroupId.value = group._id;
+        groupNameInput.value = group.name || "";
+        groupSubtitleInput.value = group.subtitle || "";
+        displayOrderInput.value = group.displayOrder ?? 0;
+        showInHeaderInput.checked = group.showInHeader !== false;
+        showOnHomepageInput.checked = group.showOnHomepage !== false;
+        excludeFromShopInput.checked = group.excludeFromShop !== false;
+        groupActiveInput.checked = group.active !== false;
+        formTitle.textContent = `Edit "${group.name}"`;
+        submitBtn.textContent = "Update Group";
+        cancelEditBtn.style.display = "inline-block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      async function deleteGroup(group) {
+        if (!confirm(`Delete group "${group.name}"?`)) return;
+
+        try {
+          const res = await fetch(`/api/menu-groups/${group._id}`, {
+            method: "DELETE",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+
+          if (handleUnauthorized(res.status)) return;
+
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.message || "Delete failed");
+          }
+
+          if (editingGroupId.value === group._id) {
+            resetForm();
+          }
+
+          showToast("Group deleted.");
+          await loadGroups();
+        } catch (err) {
+          console.error("Delete group error:", err);
+          showToast(err.message || "Could not delete group.");
+        }
+      }
+
+      function renderGroups() {
+        groupsGrid.replaceChildren();
+        groupCount.textContent = allGroups.length;
+
+        if (allGroups.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "empty-state";
+          empty.textContent =
+            "No header groups yet. Create your first group on the left!";
+          groupsGrid.appendChild(empty);
+          return;
+        }
+
+        allGroups.forEach((g) => {
+          const card = document.createElement("div");
+          card.className = `group-admin-item${g.active === false ? " is-hidden" : ""}`;
+
+          const head = document.createElement("div");
+          head.className = "group-head-row";
+          const h4 = document.createElement("h4");
+          h4.textContent = g.name;
+          const slugTag = document.createElement("span");
+          slugTag.className = "group-slug-tag";
+          slugTag.textContent = `Order: ${g.displayOrder ?? 0}`;
+          head.append(h4, slugTag);
+
+          const sub = document.createElement("p");
+          sub.className = "group-sub";
+          sub.textContent = `${g.categoryCount || 0} categories • ${
+            g.productCount || 0
+          } products`;
+
+          const badges = document.createElement("div");
+          badges.className = "group-badges";
+
+          const makeBadge = (text, cls) => {
+            const b = document.createElement("span");
+            b.className = `cat-badge ${cls}`;
+            b.textContent = text;
+            return b;
+          };
+
+          badges.appendChild(
+            makeBadge(g.active === false ? "Inactive" : "Active", g.active === false ? "hidden" : "active")
+          );
+          if (g.showInHeader !== false) {
+            badges.appendChild(makeBadge("Header Menu", "accessory"));
+          }
+          if (g.showOnHomepage !== false) {
+            badges.appendChild(makeBadge("Homepage Section", "accessory"));
+          }
+          if (g.excludeFromShop !== false) {
+            badges.appendChild(makeBadge("Isolated from /shop", "active"));
+          }
+
+          const urlHint = document.createElement("div");
+          urlHint.className = "group-url-hint";
+          urlHint.textContent = `Page URL: /collection.html?group=${g.slug}`;
+
+          const actions = document.createElement("div");
+          actions.className = "cat-admin-actions";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "btn-edit";
+          editBtn.textContent = "Edit";
+          editBtn.addEventListener("click", () => startEdit(g));
+
+          const deleteBtn = document.createElement("button");
+          deleteBtn.type = "button";
+          deleteBtn.className = "btn-delete";
+          deleteBtn.textContent = "Delete";
+          deleteBtn.addEventListener("click", () => deleteGroup(g));
+
+          actions.append(editBtn, deleteBtn);
+          card.append(head, sub, badges, urlHint, actions);
+          groupsGrid.appendChild(card);
+        });
+      }
+
+      async function loadGroups() {
+        try {
+          const res = await fetch("/api/menu-groups/admin/all", {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+
+          if (handleUnauthorized(res.status)) return;
+
+          const contentType = res.headers.get("content-type") || "";
+          if (!contentType.includes("application/json")) {
+            throw new Error(
+              "API /api/menu-groups not active yet — restart node server.js"
+            );
+          }
+
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.message || "Failed to load groups");
+          }
+
+          allGroups = data.groups || [];
+          renderGroups();
+        } catch (err) {
+          console.error("Load groups error:", err);
+          showToast(err.message || "Failed to load groups.");
+        }
+      }
+
+      loadGroups();
+    </script>
+  </body>
+</html>
+

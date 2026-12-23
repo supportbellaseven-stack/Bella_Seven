@@ -1,0 +1,549 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Add Product - Bella Seven</title>
+    <link rel="stylesheet" href="../css/admin-add-product.css?v=20261212b" />
+  </head>
+  <body>
+    <script>
+      if (
+        localStorage.getItem("adminLoggedIn") !== "true" ||
+        !localStorage.getItem("adminToken")
+      ) {
+        window.location.href = "admin-login.html";
+      }
+    </script>
+    <h2>Add New Jewellery</h2>
+
+    <div class="top-bar">
+      <button onclick="goToDashboard()">← Back to Dashboard</button>
+    </div>
+
+    <form id="productForm">
+      <input
+        type="text"
+        placeholder="Product Name"
+        id="name"
+        required
+      /><br /><br />
+
+      <label for="price">Original Price (₹)</label>
+      <input
+        type="number"
+        placeholder="Original Price"
+        id="price"
+        min="0.01"
+        step="0.01"
+        required
+      /><br /><br />
+
+      <label for="discountPrice">Discounted Price (₹)</label>
+      <input
+        type="number"
+        placeholder="Discounted Price (optional)"
+        id="discountPrice"
+        min="0.01"
+        step="0.01"
+      /><br /><br />
+
+      <p id="discountPreview"></p>
+
+      <div
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 6px;
+        "
+      >
+        <label for="category">Category</label>
+        <a
+          href="/admin-pages/categories.html"
+          style="
+            font-size: 12px;
+            color: var(--luxury-gold);
+            text-decoration: none;
+          "
+          >+ Manage Categories</a
+        >
+      </div>
+      <select id="category" required>
+        <option value="">Loading categories...</option>
+      </select>
+
+      <div class="image-upload-section">
+        <label for="imageFiles">Product Images (Maximum 8 — first image is main)</label>
+
+        <input
+          type="file"
+          id="imageFiles"
+          accept="image/jpeg,image/png,image/webp,image/avif"
+          multiple
+        />
+
+        <p id="uploadStatus">JPG, PNG, WEBP or AVIF — maximum 5 MB per image (up to 8 images).</p>
+
+        <div id="imagePreview" class="image-preview"></div>
+      </div>
+      <br />
+
+      <input
+        type="number"
+        id="stock"
+        placeholder="Stock Quantity"
+        required
+      /><br /><br />
+
+      <div class="toggle-group">
+        <span>Best Seller</span>
+        <label class="switch">
+          <input type="checkbox" id="bestSeller" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-group">
+        <span>New Arrival</span>
+        <label class="switch">
+          <input type="checkbox" id="newArrival" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-group">
+        <span>On Sale / Discount (Show in Filter)</span>
+        <label class="switch">
+          <input type="checkbox" id="onSale" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <!-- Rich Product Details (Optional — shown on Product Details page) -->
+      <div class="rich-section">
+        <h3>Product Overview &amp; Color Variants</h3>
+        <p class="helper-note">Add overview description and optional color swatches for shoppers to choose from.</p>
+        <label for="description">Overview / Description</label>
+        <textarea id="description" placeholder="Describe the jewellery piece, craftsmanship, and styling occasions..."></textarea>
+
+        <div style="margin-top: 14px;">
+          <label>Color Variants (Optional)</label>
+          <div id="colorRows" class="color-list"></div>
+          <button type="button" class="btn-small-secondary" onclick="addColorRow()">+ Add Color Variant</button>
+        </div>
+      </div>
+
+      <div class="rich-section">
+        <h3>Details (Jewellery Specifications)</h3>
+        <p class="helper-note">Displayed under Description → Details on the product page.</p>
+        <div class="rich-grid-2">
+          <div>
+            <label class="field-label" for="detailMaterial">Base Material</label>
+            <input id="detailMaterial" type="text" autocomplete="off" placeholder="Select or type Base Material..." />
+          </div>
+          <div>
+            <label class="field-label" for="detailPlating">Plating</label>
+            <input id="detailPlating" type="text" autocomplete="off" placeholder="Select or type Plating..." />
+          </div>
+          <div>
+            <label class="field-label" for="detailStone">Stone</label>
+            <input id="detailStone" type="text" autocomplete="off" placeholder="Select or type Stone..." />
+          </div>
+          <div>
+            <label class="field-label" for="detailFinish">Finish</label>
+            <input id="detailFinish" type="text" placeholder="e.g. Embellished" />
+          </div>
+        </div>
+        <div style="margin-top: 8px;">
+          <label class="field-label" for="detailInTheBox">In the Box</label>
+          <input id="detailInTheBox" type="text" placeholder="e.g. Necklace with Thread, Earring Pair, Extra Push" />
+        </div>
+        <div style="margin-top: 12px;">
+          <label class="field-label">Extra Custom Detail Rows (Optional)</label>
+          <div id="extraDetailRows" class="spec-row-list"></div>
+          <button type="button" class="btn-small-secondary" onclick="addExtraDetailRow()">+ Add Custom Detail</button>
+        </div>
+      </div>
+
+      <div class="rich-section">
+        <h3>Size And Fit</h3>
+        <p class="helper-note">Add Label &amp; Value rows for each part (e.g. Weight → 63g). Leave unused rows blank.</p>
+        <div class="rich-actions-bar">
+          <button type="button" class="btn-small-secondary" onclick="fillSampleSizeFit('choker')">Fill Sample: Choker &amp; Earrings</button>
+          <button type="button" class="btn-small-secondary" onclick="fillSampleSizeFit('ring')">Fill Sample: Ring</button>
+          <button type="button" class="btn-small-secondary" onclick="fillSampleSizeFit('bangles')">Fill Sample: Bangles</button>
+        </div>
+        <div class="rich-grid-2">
+          <div>
+            <label class="field-label" for="sizeLeftTitle">Left Column Title</label>
+            <input id="sizeLeftTitle" type="text" value="Necklace" placeholder="e.g. Necklace or Ring" />
+            <div id="leftSpecRows" class="spec-row-list"></div>
+            <button type="button" class="btn-small-secondary" onclick="addSpecRow('leftSpecRows')">+ Add Left Spec</button>
+          </div>
+          <div>
+            <label class="field-label" for="sizeRightTitle">Right Column Title</label>
+            <input id="sizeRightTitle" type="text" value="Earrings" placeholder="e.g. Earrings or Fit & Sizing" />
+            <div id="rightSpecRows" class="spec-row-list"></div>
+            <button type="button" class="btn-small-secondary" onclick="addSpecRow('rightSpecRows')">+ Add Right Spec</button>
+          </div>
+        </div>
+        <div style="margin-top: 12px;">
+          <label class="field-label" for="sizeNote">Note – (Optional)</label>
+          <textarea id="sizeNote" placeholder="Leave blank to use standard Bella Seven disclaimer"></textarea>
+        </div>
+      </div>
+
+      <div class="rich-section">
+        <h3>Tab Contents (Optional Overrides)</h3>
+        <p class="helper-note">Leave blank to show Bella Seven default policies on the product page.</p>
+        <label for="shippingAndReturn">Shipping &amp; Return</label>
+        <textarea id="shippingAndReturn" placeholder="Custom shipping & return policy for this item..."></textarea>
+        <label for="jewelleryCare" style="margin-top: 10px; display: block;">Jewellery Care</label>
+        <textarea id="jewelleryCare" placeholder="Custom jewellery care instructions..."></textarea>
+        <label for="additionalInfo" style="margin-top: 10px; display: block;">Additional Information</label>
+        <textarea id="additionalInfo" placeholder="Manufacturer, country of origin, SKU notes..."></textarea>
+      </div>
+
+      <button type="submit">Add Product</button>
+    </form>
+
+    <div id="toast"></div>
+
+    <script src="../js/admin-product-rich-fields.js?v=20261212c"></script>
+    <script>
+      const form = document.getElementById("productForm");
+      const imageFiles = document.getElementById("imageFiles");
+      const uploadStatus = document.getElementById("uploadStatus");
+      const imagePreview = document.getElementById("imagePreview");
+      const MAX_IMAGES = 8;
+      let uploadedImages = [];
+
+      function renderUploadedPreviews() {
+        imagePreview.replaceChildren();
+        uploadedImages.forEach((url, index) => {
+          const item = document.createElement("div");
+          item.className = "preview-item";
+
+          const img = document.createElement("img");
+          img.src = url;
+          img.alt = `Product image ${index + 1}`;
+
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "preview-remove";
+          removeBtn.title = "Remove image";
+          removeBtn.textContent = "✕";
+          removeBtn.addEventListener("click", () => {
+            uploadedImages.splice(index, 1);
+            renderUploadedPreviews();
+            uploadStatus.textContent =
+              uploadedImages.length > 0
+                ? `${uploadedImages.length} of ${MAX_IMAGES} images ready.`
+                : "JPG, PNG, WEBP or AVIF — maximum 5 MB per image (up to 8 images).";
+          });
+
+          item.append(img, removeBtn);
+          imagePreview.appendChild(item);
+        });
+      }
+
+      const originalPriceInput = document.getElementById("price");
+      const discountPriceInput = document.getElementById("discountPrice");
+      const discountPreview = document.getElementById("discountPreview");
+
+      function updateDiscountPreview() {
+        const original = Number(originalPriceInput.value);
+        const discounted = Number(discountPriceInput.value);
+
+        if (original > 0 && discounted > 0 && discounted < original) {
+          const percent = Math.round(
+            ((original - discounted) / original) * 100,
+          );
+
+          discountPreview.textContent = `${percent}% OFF`;
+        } else if (discounted > 0 && original > 0 && discounted >= original) {
+          discountPreview.textContent =
+            "Discounted price original price se kam honi chahiye.";
+        } else {
+          discountPreview.textContent = "";
+        }
+      }
+
+      originalPriceInput.addEventListener("input", updateDiscountPreview);
+      discountPriceInput.addEventListener("input", updateDiscountPreview);
+
+      let isUploadingImages = false;
+
+      imageFiles.addEventListener("change", async () => {
+        const files = Array.from(imageFiles.files || []);
+
+        if (files.length === 0) {
+          return;
+        }
+
+        if (uploadedImages.length + files.length > MAX_IMAGES) {
+          imageFiles.value = "";
+          uploadStatus.textContent = `Maximum ${MAX_IMAGES} images allowed. You already have ${uploadedImages.length}.`;
+          return;
+        }
+
+        const allowedTypes = [
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "image/avif",
+        ];
+
+        const invalidFile = files.find(
+          (file) =>
+            !allowedTypes.includes(file.type) || file.size > 5 * 1024 * 1024,
+        );
+
+        if (invalidFile) {
+          imageFiles.value = "";
+          uploadStatus.textContent =
+            "Use JPG, PNG, WEBP or AVIF images up to 5 MB each.";
+          return;
+        }
+
+        const token = localStorage.getItem("adminToken");
+
+        if (!token) {
+          uploadStatus.textContent = "Please log in to the admin panel again.";
+          imageFiles.value = "";
+          return;
+        }
+
+        isUploadingImages = true;
+        imageFiles.disabled = true;
+
+        try {
+          for (let i = 0; i < files.length; i++) {
+            uploadStatus.textContent = `Uploading image ${i + 1} of ${files.length}...`;
+
+            const formData = new FormData();
+            formData.append("image", files[i]);
+
+            const response = await fetch("/api/products/upload", {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+              body: formData,
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.url) {
+              throw new Error(
+                data.message || data.error || "Image upload failed.",
+              );
+            }
+
+            uploadedImages.push(data.url);
+            renderUploadedPreviews();
+          }
+
+          imageFiles.value = "";
+          uploadStatus.textContent = `${uploadedImages.length} of ${MAX_IMAGES} image(s) uploaded successfully.`;
+        } catch (error) {
+          console.error("Image upload error:", error);
+          uploadStatus.textContent =
+            error.message || "Upload failed. Please try again.";
+        } finally {
+          isUploadingImages = false;
+          imageFiles.disabled = false;
+        }
+      });
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        if (isUploadingImages || (window.bellaUploadingShadeCount || 0) > 0) {
+          alert("Please wait until image uploads finish.");
+          return;
+        }
+
+        const name = document.getElementById("name").value.trim();
+        const price = Number(document.getElementById("price").value);
+        const discountInput = document
+          .getElementById("discountPrice")
+          .value.trim();
+
+        const discountPrice =
+          discountInput === "" ? null : Number(discountInput);
+        const categorySelectEl = document.getElementById("category");
+        const selectedCategoryOpt =
+          categorySelectEl.options[categorySelectEl.selectedIndex];
+        const rawCategoryVal = categorySelectEl.value.trim();
+        const category = (
+          selectedCategoryOpt?.dataset?.catName ||
+          rawCategoryVal.replace(/^grp::[^:]+::/, "").replace(/^acc::/, "")
+        ).trim();
+        const groupSlug = (
+          selectedCategoryOpt?.dataset?.groupSlug || ""
+        ).trim().toLowerCase();
+        const isAccessory = groupSlug === "accessories";
+        const stock = Number(document.getElementById("stock").value);
+
+        const images = uploadedImages.slice(0, MAX_IMAGES);
+
+        const isBestSeller = document.getElementById("bestSeller").checked;
+        const isNewArrival = document.getElementById("newArrival").checked;
+        const isOnSale = document.getElementById("onSale").checked;
+
+        if (
+          !name ||
+          !Number.isFinite(price) ||
+          price <= 0 ||
+          !category ||
+          images.length === 0
+        ) {
+          alert("Enter valid product details and upload at least one image.");
+          return;
+        }
+
+        if (
+          discountPrice !== null &&
+          (!Number.isFinite(discountPrice) ||
+            discountPrice <= 0 ||
+            discountPrice >= price)
+        ) {
+          alert("Discounted price original price se kam honi chahiye.");
+          return;
+        }
+
+        if (!Number.isInteger(stock) || stock < 0) {
+          alert("Stock must be a whole number greater than or equal to zero.");
+          return;
+        }
+
+        const product = {
+          name,
+          price,
+          discountPrice,
+          category,
+          groupSlug,
+          isAccessory,
+          images,
+          stock,
+          isBestSeller,
+          isNewArrival,
+          isOnSale,
+          ...collectRichFields(),
+        };
+
+        try {
+          const res = await fetch("/api/products/add", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${localStorage.getItem("adminToken")}`,
+            },
+            body: JSON.stringify(product),
+          });
+
+          const data = await res.json();
+
+          if (res.status === 401 || res.status === 403) {
+            localStorage.removeItem("adminLoggedIn");
+            localStorage.removeItem("adminToken");
+            alert("Admin session expired. Please log in again.");
+            window.location.href = "admin-login.html";
+            return;
+          }
+
+          if (!res.ok) {
+            alert(data.message || "Product could not be added.");
+            return;
+          }
+
+          showToast(data.message || "Product added successfully!");
+          form.reset();
+          uploadedImages = [];
+          renderUploadedPreviews();
+          resetRichFields();
+          discountPreview.textContent = "";
+          uploadStatus.textContent =
+            "JPG, PNG, WEBP or AVIF — maximum 5 MB per image (up to 8 images).";
+        } catch (error) {
+          console.error("Add product error:", error);
+          alert("Server error. Please try again.");
+        }
+      });
+
+      function goToDashboard() {
+        window.location.href = "dashboard.html";
+      }
+
+      async function loadCategoryOptions() {
+        const categorySelect = document.getElementById("category");
+        try {
+          const res = await fetch("/api/categories");
+          const data = await res.json();
+          const categories = data.categories || [];
+          const groups = Array.isArray(data.groups) ? data.groups : [];
+          const groupedCount = groups.reduce(
+            (sum, g) => sum + (Array.isArray(g.categories) ? g.categories.length : 0),
+            0,
+          );
+          const totalCount = categories.length + groupedCount;
+
+          categorySelect.replaceChildren();
+          const placeholder = document.createElement("option");
+          placeholder.value = "";
+          placeholder.textContent =
+            totalCount > 0
+              ? "Select Category"
+              : "No categories found — create one first";
+          categorySelect.appendChild(placeholder);
+
+          if (categories.length > 0) {
+            const normalGroup = document.createElement("optgroup");
+            normalGroup.label = "Jewellery Categories (Normal)";
+            categories.forEach((cat) => {
+              const option = document.createElement("option");
+              option.value = cat.name;
+              option.dataset.catName = cat.name;
+              option.dataset.groupSlug = "";
+              option.textContent = cat.name;
+              normalGroup.appendChild(option);
+            });
+            categorySelect.appendChild(normalGroup);
+          }
+
+          groups.forEach((g) => {
+            const gCats = Array.isArray(g.categories) ? g.categories : [];
+            if (gCats.length === 0) return;
+            const optGroup = document.createElement("optgroup");
+            optGroup.label = `${g.name} Categories`;
+            gCats.forEach((cat) => {
+              const option = document.createElement("option");
+              option.value = `grp::${g.slug}::${cat.name}`;
+              option.dataset.catName = cat.name;
+              option.dataset.groupSlug = g.slug;
+              option.textContent = `${cat.name} (${g.name})`;
+              optGroup.appendChild(option);
+            });
+            categorySelect.appendChild(optGroup);
+          });
+        } catch (err) {
+          console.error("Category load error:", err);
+          categorySelect.innerHTML =
+            '<option value="">Unable to load categories</option>';
+        }
+      }
+
+      loadCategoryOptions();
+
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.innerText = message;
+        toast.classList.add("show");
+
+        setTimeout(() => {
+          toast.classList.remove("show");
+        }, 5000);
+      }
+    </script>
+  </body>
+</html>

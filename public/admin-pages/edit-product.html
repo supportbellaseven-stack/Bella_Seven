@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Edit Product - Bella Seven</title>
+    <link rel="stylesheet" href="../css/admin-edit-product.css?v=20261212b" />
+  </head>
+
+  <body>
+    <script>
+      if (
+        localStorage.getItem("adminLoggedIn") !== "true" ||
+        !localStorage.getItem("adminToken")
+      ) {
+        window.location.href = "admin-login.html";
+      }
+    </script>
+    <h2>Edit Product</h2>
+
+    <div class="top-bar">
+      <button onclick="goToDashboard()">← Back to Dashboard</button>
+    </div>
+
+    <div class="form-container">
+      <input id="name" type="text" placeholder="Product Name" /><br /><br />
+      <div class="rich-grid-2">
+        <input id="price" type="number" placeholder="Original Price (₹)" />
+        <input id="discountPrice" type="number" placeholder="Selling / Discount Price (₹ optional)" />
+      </div>
+      <br />
+      <select id="category" required>
+        <option value="">Loading categories...</option>
+      </select>
+
+      <!-- ✅ Multi images -->
+
+      <div class="upload-box" id="uploadBox">
+        <p>Drag & Drop Images Here or Click</p>
+        <input type="file" id="fileInput" multiple hidden />
+      </div>
+
+      <div class="images-section">
+        <label>Product Images</label>
+
+        <div id="imageInputs">
+          <!-- JS से inputs आएंगे -->
+        </div>
+
+        <button type="button" onclick="addImageField()">+ Add Image</button>
+      </div>
+      <br /><br />
+      <input id="stock" type="number" placeholder="Stock" />
+
+      <div class="toggle-group">
+        <span>Best Seller</span>
+        <label class="switch">
+          <input type="checkbox" id="bestSeller" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-group">
+        <span>New Arrival</span>
+        <label class="switch">
+          <input type="checkbox" id="newArrival" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-group">
+        <span>On Sale / Discount (Show in Filter)</span>
+        <label class="switch">
+          <input type="checkbox" id="onSale" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <!-- Rich Product Details (Displayed on Product Page) -->
+      <div class="rich-section">
+        <h3>Product Overview &amp; Color Variants</h3>
+        <p class="helper-note">Add description and optional color swatches (leave colors blank if single finish).</p>
+        <label>Overview / Description</label>
+        <textarea id="description" placeholder="Describe the design, craftsmanship, styling occasions..."></textarea>
+
+        <div style="margin-top: 14px;">
+          <label>Color Variants (Optional)</label>
+          <div id="colorRows" class="color-list"></div>
+          <button type="button" class="btn-small-secondary" onclick="addColorRow()">+ Add Color Variant</button>
+        </div>
+      </div>
+
+      <div class="rich-section">
+        <h3>Details (Jewellery Specifications)</h3>
+        <p class="helper-note">Displayed under Description → Details on the product page.</p>
+        <div class="rich-grid-2">
+          <div>
+            <label class="field-label" for="detailMaterial">Base Material</label>
+            <input id="detailMaterial" type="text" autocomplete="off" placeholder="Select or type Base Material..." />
+          </div>
+          <div>
+            <label class="field-label" for="detailPlating">Plating</label>
+            <input id="detailPlating" type="text" autocomplete="off" placeholder="Select or type Plating..." />
+          </div>
+          <div>
+            <label class="field-label" for="detailStone">Stone</label>
+            <input id="detailStone" type="text" autocomplete="off" placeholder="Select or type Stone..." />
+          </div>
+          <div>
+            <label class="field-label" for="detailFinish">Finish</label>
+            <input id="detailFinish" type="text" placeholder="e.g. Embellished / Handcrafted" />
+          </div>
+        </div>
+        <div style="margin-top: 8px;">
+          <label class="field-label" for="detailInTheBox">In the Box</label>
+          <input id="detailInTheBox" type="text" placeholder="e.g. Necklace with Thread, Earring Pair, Extra Push" />
+        </div>
+        <div style="margin-top: 12px;">
+          <label class="field-label">Extra Custom Detail Rows (Optional)</label>
+          <div id="extraDetailRows" class="spec-row-list"></div>
+          <button type="button" class="btn-small-secondary" onclick="addExtraDetailRow()">+ Add Custom Detail</button>
+        </div>
+      </div>
+
+      <div class="rich-section">
+        <h3>Size And Fit</h3>
+        <p class="helper-note">Add Label &amp; Value rows for each part (e.g. Weight → 63g). Unused blank rows are ignored automatically.</p>
+        <div class="rich-actions-bar">
+          <button type="button" class="btn-small-secondary" onclick="fillSampleSizeFit('choker')">Fill Sample: Choker &amp; Earrings</button>
+          <button type="button" class="btn-small-secondary" onclick="fillSampleSizeFit('ring')">Fill Sample: Ring</button>
+          <button type="button" class="btn-small-secondary" onclick="fillSampleSizeFit('bangles')">Fill Sample: Bangles</button>
+        </div>
+        <div class="rich-grid-2">
+          <div>
+            <label class="field-label" for="sizeLeftTitle">Left Column Title</label>
+            <input id="sizeLeftTitle" type="text" placeholder="e.g. Necklace or Ring" />
+            <div id="leftSpecRows" class="spec-row-list"></div>
+            <button type="button" class="btn-small-secondary" onclick="addSpecRow('leftSpecRows')">+ Add Left Spec</button>
+          </div>
+          <div>
+            <label class="field-label" for="sizeRightTitle">Right Column Title</label>
+            <input id="sizeRightTitle" type="text" placeholder="e.g. Earrings or Fit & Sizing" />
+            <div id="rightSpecRows" class="spec-row-list"></div>
+            <button type="button" class="btn-small-secondary" onclick="addSpecRow('rightSpecRows')">+ Add Right Spec</button>
+          </div>
+        </div>
+        <div style="margin-top: 12px;">
+          <label class="field-label" for="sizeNote">Note – (Optional)</label>
+          <textarea id="sizeNote" placeholder="Size & Fit Note (leave blank for standard Bella Seven disclaimer)"></textarea>
+        </div>
+      </div>
+
+      <div class="rich-section">
+        <h3>Tab Contents (Optional Overrides)</h3>
+        <p class="helper-note">Leave blank to automatically display Bella Seven standard policies.</p>
+        <label>Shipping &amp; Return</label>
+        <textarea id="shippingAndReturn" placeholder="Custom shipping & return details..."></textarea>
+        <label style="margin-top: 10px; display: block;">Jewellery Care</label>
+        <textarea id="jewelleryCare" placeholder="Custom jewellery care instructions..."></textarea>
+        <label style="margin-top: 10px; display: block;">Additional Information</label>
+        <textarea id="additionalInfo" placeholder="Country of origin, manufacturer/packer info, SKU notes..."></textarea>
+      </div>
+
+      <button id="updateBtn" onclick="updateProduct()">Update Product</button>
+    </div>
+
+    <div id="toast"></div>
+
+    <script src="../js/admin-product-rich-fields.js?v=20261212c"></script>
+    <script>
+      const nameInput = document.getElementById("name");
+      const priceInput = document.getElementById("price");
+      const discountPriceInput = document.getElementById("discountPrice");
+      const categoryInput = document.getElementById("category");
+      const stockInput = document.getElementById("stock");
+      const bestSellerInput = document.getElementById("bestSeller");
+      const newArrivalInput = document.getElementById("newArrival");
+      const onSaleInput = document.getElementById("onSale");
+      const updateBtn = document.getElementById("updateBtn");
+
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get("id");
+
+      // Load categories & product data on page load
+      async function initEditProduct() {
+        try {
+          const [catRes, prodRes] = await Promise.all([
+            fetch("/api/categories"),
+            fetch("/api/products"),
+          ]);
+
+          const catData = await catRes.json();
+          const categories = catData.categories || [];
+          const groups = Array.isArray(catData.groups) ? catData.groups : [];
+
+          categoryInput.replaceChildren();
+          const defaultOpt = document.createElement("option");
+          defaultOpt.value = "";
+          defaultOpt.textContent = "Select Category";
+          categoryInput.appendChild(defaultOpt);
+
+          if (categories.length > 0) {
+            const normalGroup = document.createElement("optgroup");
+            normalGroup.label = "Jewellery Categories (Normal)";
+            categories.forEach((cat) => {
+              const opt = document.createElement("option");
+              opt.value = cat.name;
+              opt.dataset.catName = cat.name;
+              opt.dataset.groupSlug = "";
+              opt.textContent = cat.name;
+              normalGroup.appendChild(opt);
+            });
+            categoryInput.appendChild(normalGroup);
+          }
+
+          groups.forEach((g) => {
+            const gCats = Array.isArray(g.categories) ? g.categories : [];
+            if (gCats.length === 0) return;
+            const optGroup = document.createElement("optgroup");
+            optGroup.label = `${g.name} Categories`;
+            gCats.forEach((cat) => {
+              const opt = document.createElement("option");
+              opt.value = `grp::${g.slug}::${cat.name}`;
+              opt.dataset.catName = cat.name;
+              opt.dataset.groupSlug = g.slug;
+              opt.textContent = `${cat.name} (${g.name})`;
+              optGroup.appendChild(opt);
+            });
+            categoryInput.appendChild(optGroup);
+          });
+
+          if (id) {
+            const products = await prodRes.json();
+            const p = products.find((x) => x._id === id);
+
+            if (p) {
+              nameInput.value = p.name;
+              priceInput.value = p.price;
+              discountPriceInput.value =
+                p.discountPrice !== null && p.discountPrice !== undefined
+                  ? p.discountPrice
+                  : "";
+
+              if (p.category) {
+                const pGroupSlug = (
+                  p.groupSlug || (p.isAccessory ? "accessories" : "")
+                )
+                  .trim()
+                  .toLowerCase();
+                const groupObj = pGroupSlug
+                  ? groups.find((g) => g.slug === pGroupSlug)
+                  : null;
+                const pool = groupObj
+                  ? groupObj.categories || []
+                  : categories;
+                const match = pool.find(
+                  (c) => c.name.toLowerCase() === p.category.toLowerCase(),
+                );
+                if (match) {
+                  categoryInput.value = pGroupSlug
+                    ? `grp::${pGroupSlug}::${match.name}`
+                    : match.name;
+                } else {
+                  const legacyOpt = document.createElement("option");
+                  legacyOpt.value = pGroupSlug
+                    ? `grp::${pGroupSlug}::${p.category}`
+                    : p.category;
+                  legacyOpt.dataset.catName = p.category;
+                  legacyOpt.dataset.groupSlug = pGroupSlug;
+                  legacyOpt.textContent = pGroupSlug
+                    ? `${p.category} (${groupObj?.name || pGroupSlug} - Existing)`
+                    : `${p.category} (Existing)`;
+                  categoryInput.appendChild(legacyOpt);
+                  categoryInput.value = legacyOpt.value;
+                }
+              }
+
+              renderImageFields(p.images || [p.image]);
+              stockInput.value = p.stock;
+              bestSellerInput.checked = p.isBestSeller || false;
+              newArrivalInput.checked = p.isNewArrival || false;
+              onSaleInput.checked =
+                typeof p.isOnSale === "boolean"
+                  ? p.isOnSale
+                  : Number(p.discountPrice) > 0 &&
+                    Number(p.discountPrice) < Number(p.price);
+
+              populateRichFields(p);
+            }
+          }
+        } catch (err) {
+          console.error(err);
+          showToast("Error loading product data! ❌");
+        }
+      }
+
+      initEditProduct();
+
+      function renderImageFields(images = []) {
+        const container = document.getElementById("imageInputs");
+        container.innerHTML = "";
+
+        if (images.length === 0) images = [""];
+
+        images.forEach((img) => {
+          const div = document.createElement("div");
+          div.className = "img-row";
+
+          div.innerHTML = `
+           <input type="text" value="${img}" placeholder="Image URL" />
+           <button onclick="removeImageField(this)">Cancel</button>
+          `;
+
+          container.appendChild(div);
+        });
+      }
+
+      async function updateProduct() {
+        if ((window.bellaUploadingShadeCount || 0) > 0) {
+          showToast("Please wait until shade image upload finishes ⏳");
+          return;
+        }
+        if (!nameInput.value.trim() || !priceInput.value) {
+          showToast("Please fill name and price! ⚠️");
+          return;
+        }
+
+        const price = Number(priceInput.value);
+        const rawDiscount = discountPriceInput.value.trim();
+        const discountPrice = rawDiscount === "" ? null : Number(rawDiscount);
+
+        if (
+          discountPrice !== null &&
+          (!Number.isFinite(discountPrice) ||
+            discountPrice <= 0 ||
+            discountPrice >= price)
+        ) {
+          showToast("Discount price must be lower than original price! ⚠️");
+          return;
+        }
+
+        // ✅ FIRST: get images (max 8)
+        const imageInputs = document.querySelectorAll("#imageInputs input");
+
+        const images = Array.from(imageInputs)
+          .map((input) => input.value.trim())
+          .filter((val) => val)
+          .slice(0, 8);
+
+        if (images.length === 0) {
+          showToast("At least 1 image required ❌");
+          return;
+        }
+
+        const selectedCategoryOpt =
+          categoryInput.options[categoryInput.selectedIndex];
+        const rawCatVal = categoryInput.value;
+        const resolvedCategory = (
+          selectedCategoryOpt?.dataset?.catName ||
+          rawCatVal.replace(/^grp::[^:]+::/, "").replace(/^acc::/, "")
+        ).trim();
+        const resolvedGroupSlug = (
+          selectedCategoryOpt?.dataset?.groupSlug || ""
+        )
+          .trim()
+          .toLowerCase();
+        const resolvedIsAccessory = resolvedGroupSlug === "accessories";
+
+        // ✅ THEN use images
+        const updated = {
+          name: nameInput.value.trim(),
+          price,
+          discountPrice,
+          category: resolvedCategory,
+          groupSlug: resolvedGroupSlug,
+          isAccessory: resolvedIsAccessory,
+          images,
+          stock: parseInt(stockInput.value) || 0,
+          isBestSeller: bestSellerInput.checked,
+          isNewArrival: newArrivalInput.checked,
+          isOnSale: onSaleInput.checked,
+          ...collectRichFields(),
+        };
+
+        updateBtn.disabled = true;
+        updateBtn.innerText = "Updating...";
+
+        try {
+          const response = await fetch("/api/products/" + id, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${localStorage.getItem("adminToken")}`,
+            },
+            body: JSON.stringify(updated),
+          });
+
+          const resData = await response.json().catch(() => ({}));
+
+          if (response.status === 401 || response.status === 403) {
+            localStorage.removeItem("adminLoggedIn");
+            localStorage.removeItem("adminToken");
+            showToast("Admin session expired. Please log in again.");
+            setTimeout(() => {
+              window.location.href = "admin-login.html";
+            }, 1200);
+            return;
+          }
+
+          if (response.ok) {
+            showToast(resData.message || "Product Updated ✅");
+
+            setTimeout(() => {
+              window.location.href = "dashboard.html";
+            }, 1500);
+          } else {
+            throw new Error(resData.message || "Failed to update");
+          }
+        } catch (error) {
+          console.error(error);
+          showToast(error.message || "Update failed! ❌");
+        } finally {
+          updateBtn.disabled = false;
+          updateBtn.innerText = "Update Product";
+        }
+      }
+
+      function goToDashboard() {
+        window.location.href = "dashboard.html";
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.innerText = message;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 3000);
+      }
+
+      function addImageField() {
+        const container = document.getElementById("imageInputs");
+
+        const div = document.createElement("div");
+        div.className = "img-row";
+
+        div.innerHTML = `
+          <input type="text" placeholder="Image URL" />
+          <button onclick="removeImageField(this)">Cancel</button>
+        `;
+
+        container.appendChild(div);
+      }
+
+      function removeImageField(btn) {
+        btn.parentElement.remove();
+      }
+
+      const uploadBox = document.getElementById("uploadBox");
+      const fileInput = document.getElementById("fileInput");
+
+      // click open file
+      uploadBox.addEventListener("click", () => fileInput.click());
+
+      // drag events
+      uploadBox.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        uploadBox.classList.add("dragover");
+      });
+
+      uploadBox.addEventListener("dragleave", () => {
+        uploadBox.classList.remove("dragover");
+      });
+
+      uploadBox.addEventListener("drop", (e) => {
+        e.preventDefault();
+        uploadBox.classList.remove("dragover");
+
+        handleFiles(e.dataTransfer.files);
+      });
+
+      // file select
+      fileInput.addEventListener("change", () => {
+        handleFiles(fileInput.files);
+      });
+
+      async function handleFiles(files) {
+        for (let file of files) {
+          if (!file.type.startsWith("image/")) {
+            showToast("Only images allowed ❌");
+            continue;
+          }
+
+          const formData = new FormData();
+          formData.append("image", file);
+
+          try {
+            const res = await fetch("/api/products/upload", {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${localStorage.getItem("adminToken")}`,
+              },
+              body: formData,
+            });
+
+            const data = await res.json();
+
+            addImageFieldWithValue(data.url);
+          } catch (err) {
+            console.error(err);
+            showToast("Upload failed ❌");
+          }
+        }
+      }
+
+      function addImageFieldWithValue(value) {
+        const container = document.getElementById("imageInputs");
+
+        const div = document.createElement("div");
+        div.className = "img-row";
+
+        div.innerHTML = `
+         <input type="text" value="${value}" />
+         <button onclick="removeImageField(this)">Cancel</button>
+        `;
+
+        container.appendChild(div);
+      }
+    </script>
+  </body>
+</html>

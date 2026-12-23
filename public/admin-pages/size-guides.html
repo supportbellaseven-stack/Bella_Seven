@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage Luxury Size Guide | Bella Seven Admin</title>
+
+    <script>
+      if (
+        localStorage.getItem("adminLoggedIn") !== "true" ||
+        !localStorage.getItem("adminToken")
+      ) {
+        window.location.href = "/admin-pages/admin-login.html";
+      }
+    </script>
+
+    <link rel="stylesheet" href="../css/admin-dashboard.css" />
+    <link rel="stylesheet" href="../css/admin-size-guides.css" />
+  </head>
+
+  <body>
+    <main class="guides-admin-page">
+      <header class="guides-header">
+        <div>
+          <p class="guides-eyebrow">BELLA SEVEN ADMIN</p>
+          <h1>Luxury Size Guide</h1>
+          <p>
+            Create, edit, reorder, or hide jewellery measurement guide cards on
+            the homepage.
+          </p>
+        </div>
+
+        <a href="/admin-pages/dashboard.html" class="guides-back-btn">
+          ← Back to Dashboard
+        </a>
+      </header>
+
+      <div class="guides-layout">
+        <!-- CREATE / EDIT FORM -->
+        <section class="guide-form-card">
+          <h3 id="formTitle">Add Size Guide Card</h3>
+
+          <form id="guideForm">
+            <input type="hidden" id="editingGuideId" />
+            <input type="hidden" id="guideImageUrl" />
+
+            <div class="form-field">
+              <label for="guideTitle">Guide Title</label>
+              <input
+                type="text"
+                id="guideTitle"
+                placeholder="e.g. Ring Size Guide"
+                required
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="guideDescription">Description</label>
+              <textarea
+                id="guideDescription"
+                rows="2"
+                placeholder="Short guide description..."
+              ></textarea>
+            </div>
+
+            <div class="form-field">
+              <label for="guideSteps">Bullet Steps (one per line)</label>
+              <textarea
+                id="guideSteps"
+                rows="3"
+                placeholder="Wrap thread around finger&#10;Mark the meeting point&#10;Measure using ruler"
+              ></textarea>
+            </div>
+
+            <div class="form-field">
+              <label for="guideImageFile">Guide Image</label>
+              <input
+                type="file"
+                id="guideImageFile"
+                accept="image/jpeg,image/png,image/webp,image/avif"
+              />
+              <img
+                id="guidePreviewImg"
+                class="guide-preview-box"
+                src="/images/image/no-image.png"
+                alt="Size guide preview"
+              />
+              <p id="uploadStatus" class="upload-hint">
+                JPG, PNG, WEBP or AVIF — max 5 MB.
+              </p>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="guideButtonText">Button Text</label>
+                <input
+                  type="text"
+                  id="guideButtonText"
+                  placeholder="e.g. View Ring Guide"
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="displayOrder">Card Order</label>
+                <input
+                  type="number"
+                  id="displayOrder"
+                  placeholder="1, 2, 3..."
+                  min="0"
+                />
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="guideButtonLink"
+                >Button Link (Optional — opens image if empty)</label
+              >
+              <input
+                type="text"
+                id="guideButtonLink"
+                placeholder="Leave blank to open uploaded guide image"
+              />
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="guideActive" checked />
+              <span>Show on Homepage</span>
+            </label>
+
+            <div class="form-actions">
+              <button type="submit" id="submitBtn" class="btn-gold">
+                Add Size Guide
+              </button>
+              <button
+                type="button"
+                id="cancelEditBtn"
+                class="btn-outline"
+                style="display: none"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- EXISTING GUIDES LIST -->
+        <section class="guide-list-card">
+          <h3>Size Guide Cards (<span id="guideCount">0</span>)</h3>
+          <div id="guidesGrid" class="guides-admin-grid"></div>
+        </section>
+      </div>
+    </main>
+
+    <div id="toast"></div>
+
+    <script>
+      const token = localStorage.getItem("adminToken");
+      const form = document.getElementById("guideForm");
+      const formTitle = document.getElementById("formTitle");
+      const editingGuideId = document.getElementById("editingGuideId");
+      const guideImageUrl = document.getElementById("guideImageUrl");
+      const guideTitleInput = document.getElementById("guideTitle");
+      const guideDescriptionInput = document.getElementById("guideDescription");
+      const guideStepsInput = document.getElementById("guideSteps");
+      const guideImageFile = document.getElementById("guideImageFile");
+      const guidePreviewImg = document.getElementById("guidePreviewImg");
+      const uploadStatus = document.getElementById("uploadStatus");
+      const guideButtonTextInput = document.getElementById("guideButtonText");
+      const displayOrderInput = document.getElementById("displayOrder");
+      const guideButtonLinkInput = document.getElementById("guideButtonLink");
+      const guideActiveInput = document.getElementById("guideActive");
+      const submitBtn = document.getElementById("submitBtn");
+      const cancelEditBtn = document.getElementById("cancelEditBtn");
+      const guidesGrid = document.getElementById("guidesGrid");
+      const guideCount = document.getElementById("guideCount");
+
+      let allGuides = [];
+      let isUploading = false;
+
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 3000);
+      }
+
+      function handleUnauthorized(status) {
+        if (status === 401 || status === 403) {
+          localStorage.removeItem("adminToken");
+          localStorage.removeItem("adminLoggedIn");
+          window.location.href = "/admin-pages/admin-login.html";
+          return true;
+        }
+        return false;
+      }
+
+      function resetForm() {
+        editingGuideId.value = "";
+        guideImageUrl.value = "";
+        form.reset();
+        guideActiveInput.checked = true;
+        guidePreviewImg.src = "/images/image/no-image.png";
+        uploadStatus.textContent = "JPG, PNG, WEBP or AVIF — max 5 MB.";
+        formTitle.textContent = "Add Size Guide Card";
+        submitBtn.textContent = "Add Size Guide";
+        cancelEditBtn.style.display = "none";
+      }
+
+      cancelEditBtn.addEventListener("click", resetForm);
+
+      guideImageFile.addEventListener("change", async () => {
+        const file = guideImageFile.files?.[0];
+        if (!file) return;
+
+        const allowedTypes = [
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "image/avif",
+        ];
+        if (!allowedTypes.includes(file.type) || file.size > 5 * 1024 * 1024) {
+          guideImageFile.value = "";
+          uploadStatus.textContent =
+            "Use JPG, PNG, WEBP or AVIF up to 5 MB.";
+          return;
+        }
+
+        guidePreviewImg.src = URL.createObjectURL(file);
+        uploadStatus.textContent = "Uploading image...";
+        isUploading = true;
+        submitBtn.disabled = true;
+
+        try {
+          const formData = new FormData();
+          formData.append("image", file);
+
+          const res = await fetch("/api/products/upload", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            body: formData,
+          });
+
+          if (handleUnauthorized(res.status)) return;
+
+          const data = await res.json();
+          if (!res.ok || !data.url) {
+            throw new Error(data.message || "Image upload failed");
+          }
+
+          guideImageUrl.value = data.url;
+          guidePreviewImg.src = data.url;
+          uploadStatus.textContent = "Image uploaded ✓";
+        } catch (err) {
+          console.error("Size guide upload error:", err);
+          uploadStatus.textContent = err.message || "Upload failed.";
+        } finally {
+          isUploading = false;
+          submitBtn.disabled = false;
+        }
+      });
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        if (isUploading) {
+          showToast("Wait for image upload to finish.");
+          return;
+        }
+
+        const id = editingGuideId.value.trim();
+        const title = guideTitleInput.value.trim();
+        const image = guideImageUrl.value.trim();
+
+        if (!title) {
+          showToast("Guide title is required.");
+          return;
+        }
+
+        if (!image) {
+          showToast("Please upload a guide image.");
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = id ? "Updating..." : "Adding...";
+
+        try {
+          const orderVal = displayOrderInput.value.trim();
+          const res = await fetch(
+            id ? `/api/size-guides/${id}` : "/api/size-guides",
+            {
+              method: id ? "PUT" : "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify({
+                title,
+                description: guideDescriptionInput.value.trim(),
+                steps: guideStepsInput.value,
+                image,
+                buttonText: guideButtonTextInput.value.trim() || "View Guide",
+                buttonLink: guideButtonLinkInput.value.trim(),
+                displayOrder: orderVal === "" ? undefined : Number(orderVal),
+                active: guideActiveInput.checked,
+              }),
+            }
+          );
+
+          if (handleUnauthorized(res.status)) return;
+
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.message || "Failed to save size guide");
+          }
+
+          showToast(data.message || "Size guide saved!");
+          resetForm();
+          await loadGuides();
+        } catch (err) {
+          console.error("Save size guide error:", err);
+          showToast(err.message || "Could not save size guide.");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = editingGuideId.value
+            ? "Update Size Guide"
+            : "Add Size Guide";
+        }
+      });
+
+      function startEdit(guide) {
+        editingGuideId.value = guide._id;
+        guideTitleInput.value = guide.title || "";
+        guideDescriptionInput.value = guide.description || "";
+        guideStepsInput.value = Array.isArray(guide.steps)
+          ? guide.steps.join("\n")
+          : "";
+        guideImageUrl.value = guide.image || "";
+        guidePreviewImg.src = guide.image || "/images/image/no-image.png";
+        guideButtonTextInput.value = guide.buttonText || "";
+        displayOrderInput.value = guide.displayOrder ?? 0;
+        guideButtonLinkInput.value = guide.buttonLink || "";
+        guideActiveInput.checked = guide.active !== false;
+        guideImageFile.value = "";
+        uploadStatus.textContent =
+          "Current image kept (upload new to replace).";
+        formTitle.textContent = `Edit "${guide.title}"`;
+        submitBtn.textContent = "Update Size Guide";
+        cancelEditBtn.style.display = "inline-block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      async function deleteGuide(guide) {
+        if (!confirm(`Delete "${guide.title}"?`)) return;
+
+        try {
+          const res = await fetch(`/api/size-guides/${guide._id}`, {
+            method: "DELETE",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+
+          if (handleUnauthorized(res.status)) return;
+
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.message || "Delete failed");
+          }
+
+          if (editingGuideId.value === guide._id) {
+            resetForm();
+          }
+
+          showToast("Size guide deleted.");
+          await loadGuides();
+        } catch (err) {
+          console.error("Delete size guide error:", err);
+          showToast(err.message || "Could not delete size guide.");
+        }
+      }
+
+      function renderGuides() {
+        guidesGrid.replaceChildren();
+        guideCount.textContent = allGuides.length;
+
+        if (allGuides.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "empty-state";
+          empty.textContent = "No size guides yet. Add your first guide card!";
+          guidesGrid.appendChild(empty);
+          return;
+        }
+
+        allGuides.forEach((g) => {
+          const card = document.createElement("div");
+          card.className = `guide-admin-item${g.active === false ? " is-hidden" : ""}`;
+
+          const img = document.createElement("img");
+          img.src = g.image || "/images/image/no-image.png";
+          img.alt = g.title;
+
+          const body = document.createElement("div");
+          body.className = "guide-admin-body";
+
+          const title = document.createElement("h4");
+          title.className = "guide-admin-title";
+          title.textContent = g.title;
+
+          const desc = document.createElement("p");
+          desc.className = "guide-admin-desc";
+          desc.textContent = g.description || "No description";
+
+          body.append(title, desc);
+
+          if (Array.isArray(g.steps) && g.steps.length > 0) {
+            const ul = document.createElement("ul");
+            ul.className = "guide-admin-steps";
+            g.steps.forEach((step) => {
+              const li = document.createElement("li");
+              li.textContent = step;
+              ul.appendChild(li);
+            });
+            body.appendChild(ul);
+          }
+
+          const meta = document.createElement("div");
+          meta.className = "guide-admin-meta";
+
+          const orderSpan = document.createElement("span");
+          orderSpan.textContent = `Order: ${g.displayOrder ?? 0}`;
+
+          const badge = document.createElement("span");
+          badge.className = `guide-badge ${g.active === false ? "hidden" : "active"}`;
+          badge.textContent = g.active === false ? "Hidden" : "Active";
+
+          meta.append(orderSpan, badge);
+
+          const actions = document.createElement("div");
+          actions.className = "guide-admin-actions";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "btn-edit";
+          editBtn.textContent = "Edit";
+          editBtn.addEventListener("click", () => startEdit(g));
+
+          const deleteBtn = document.createElement("button");
+          deleteBtn.type = "button";
+          deleteBtn.className = "btn-delete";
+          deleteBtn.textContent = "Delete";
+          deleteBtn.addEventListener("click", () => deleteGuide(g));
+
+          actions.append(editBtn, deleteBtn);
+          body.append(meta, actions);
+          card.append(img, body);
+          guidesGrid.appendChild(card);
+        });
+      }
+
+      async function loadGuides() {
+        try {
+          const res = await fetch("/api/size-guides/admin/all", {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+
+          if (handleUnauthorized(res.status)) return;
+
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.message || "Failed to load size guides");
+          }
+
+          allGuides = data.guides || [];
+          renderGuides();
+        } catch (err) {
+          console.error("Load size guides error:", err);
+          showToast("Failed to load size guides.");
+        }
+      }
+
+      loadGuides();
+    </script>
+  </body>
+</html>
+

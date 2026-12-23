@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage Customer Showcase — Bella Seven Admin</title>
+    <link rel="stylesheet" href="/css/admin-showcase.css?v=20261212a" />
+  </head>
+  <body>
+    <script>
+      if (
+        localStorage.getItem("adminLoggedIn") !== "true" ||
+        !localStorage.getItem("adminToken")
+      ) {
+        window.location.href = "admin-login.html";
+      }
+    </script>
+
+    <header class="topbar">
+      <div>
+        <h1>Customer Showcase Gallery</h1>
+        <p>Upload &amp; manage customer photos shown in the homepage Customer Showcase section.</p>
+      </div>
+      <button class="back-btn" onclick="window.location.href='dashboard.html'">
+        ← Back to Dashboard
+      </button>
+    </header>
+
+    <main class="layout">
+      <section class="panel">
+        <h2 id="formHeading">Add Customer Photo</h2>
+
+        <form id="showcaseForm">
+          <input type="hidden" id="editingId" />
+
+          <div class="form-group">
+            <label>Upload Customer Photo</label>
+            <div class="upload-row">
+              <button
+                type="button"
+                class="upload-btn"
+                id="uploadPhotoBtn"
+                onclick="document.getElementById('photoFile').click()"
+              >
+                Choose &amp; Upload Photo
+              </button>
+              <span id="uploadStatus" style="font-size: 12px; color: #9c9c9c">
+                JPG, PNG, WEBP or AVIF (max 8 MB)
+              </span>
+              <input
+                type="file"
+                id="photoFile"
+                accept="image/jpeg,image/png,image/webp,image/avif"
+                hidden
+              />
+            </div>
+
+            <div class="preview-box" id="photoPreviewBox">
+              No image selected
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="imageUrlInput">Photo URL</label>
+            <input
+              type="text"
+              id="imageUrlInput"
+              placeholder="Uploaded automatically or paste image URL..."
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="customerTitle">Caption / Customer Name (Optional)</label>
+            <input
+              type="text"
+              id="customerTitle"
+              placeholder="e.g. Bridal Choker Look — Priya S."
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="linkedProduct">Tag Linked Product (Optional)</label>
+            <select id="linkedProduct">
+              <option value="">None</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="displayOrder">Display Order (0 = First)</label>
+            <input type="number" id="displayOrder" value="0" min="0" />
+          </div>
+
+          <div class="checkbox-row">
+            <label>
+              <input type="checkbox" id="activeFlag" checked />
+              Active (Visible on Homepage)
+            </label>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="primary-btn" id="saveBtn">
+              Add to Showcase
+            </button>
+            <button
+              type="button"
+              class="secondary-btn"
+              id="cancelEditBtn"
+              style="display: none"
+              onclick="resetForm()"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2 id="listHeading">Showcase Photos (0)</h2>
+        <div id="showcaseList" class="showcase-grid">
+          <div class="empty-state">Loading showcase gallery...</div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast"></div>
+
+    <script>
+      const token = localStorage.getItem("adminToken");
+      let isUploading = false;
+
+      function showToast(msg) {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 3000);
+      }
+
+      function authHeaders(json = false) {
+        const h = { Authorization: `Bearer ${token}` };
+        if (json) h["Content-Type"] = "application/json";
+        return h;
+      }
+
+      function handleUnauthorized(status) {
+        if (status === 401 || status === 403) {
+          localStorage.removeItem("adminLoggedIn");
+          localStorage.removeItem("adminToken");
+          window.location.href = "admin-login.html";
+          return true;
+        }
+        return false;
+      }
+
+      function renderPreview(url) {
+        const box = document.getElementById("photoPreviewBox");
+        box.replaceChildren();
+        if (!url) {
+          box.textContent = "No image selected";
+          return;
+        }
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = "Customer showcase preview";
+        box.appendChild(img);
+      }
+
+      document
+        .getElementById("imageUrlInput")
+        .addEventListener("input", (e) => renderPreview(e.target.value.trim()));
+
+      document
+        .getElementById("photoFile")
+        .addEventListener("change", async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+
+          const uploadBtn = document.getElementById("uploadPhotoBtn");
+          const statusEl = document.getElementById("uploadStatus");
+          isUploading = true;
+          uploadBtn.disabled = true;
+          statusEl.textContent = "Uploading image...";
+
+          try {
+            const fd = new FormData();
+            fd.append("image", file);
+            const res = await fetch("/api/showcase/upload", {
+              method: "POST",
+              headers: authHeaders(),
+              body: fd,
+            });
+            if (handleUnauthorized(res.status)) return;
+            const data = await res.json();
+            if (!res.ok || !data.url) {
+              throw new Error(data.message || "Upload failed");
+            }
+            document.getElementById("imageUrlInput").value = data.url;
+            renderPreview(data.url);
+            statusEl.textContent = "Uploaded successfully ✓";
+          } catch (err) {
+            console.error(err);
+            statusEl.textContent = err.message || "Upload failed";
+            showToast(err.message || "Photo upload failed");
+          } finally {
+            isUploading = false;
+            uploadBtn.disabled = false;
+            e.target.value = "";
+          }
+        });
+
+      async function loadProducts() {
+        try {
+          const res = await fetch("/api/products");
+          const products = await res.json();
+          const select = document.getElementById("linkedProduct");
+          select.replaceChildren();
+          const noneOpt = document.createElement("option");
+          noneOpt.value = "";
+          noneOpt.textContent = "None (Display Photo Only)";
+          select.appendChild(noneOpt);
+
+          (Array.isArray(products) ? products : []).forEach((p) => {
+            const opt = document.createElement("option");
+            opt.value = p._id;
+            opt.textContent = p.name;
+            select.appendChild(opt);
+          });
+        } catch (err) {
+          console.error("Load products error:", err);
+        }
+      }
+
+      async function loadShowcase() {
+        const container = document.getElementById("showcaseList");
+        try {
+          const res = await fetch("/api/showcase/admin/all", {
+            headers: authHeaders(),
+          });
+          if (handleUnauthorized(res.status)) return;
+          const data = await res.json();
+          const items = Array.isArray(data.items) ? data.items : [];
+
+          document.getElementById("listHeading").textContent =
+            `Showcase Photos (${items.length})`;
+
+          container.replaceChildren();
+          if (items.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "empty-state";
+            empty.textContent =
+              "No customer showcase photos yet. Upload your first photo on the left!";
+            container.appendChild(empty);
+            return;
+          }
+
+          items.forEach((item) => {
+            const card = document.createElement("article");
+            card.className = "showcase-card";
+
+            const img = document.createElement("img");
+            img.className = "showcase-card-img";
+            img.src = item.image;
+            img.alt = item.title || "Customer Showcase";
+
+            const body = document.createElement("div");
+            body.className = "showcase-card-body";
+
+            const badges = document.createElement("div");
+            badges.className = "badge-row";
+            const statusBadge = document.createElement("span");
+            statusBadge.className = `badge ${item.active ? "badge-active" : "badge-hidden"}`;
+            statusBadge.textContent = item.active ? "Active" : "Hidden";
+            badges.appendChild(statusBadge);
+
+            const orderBadge = document.createElement("span");
+            orderBadge.className = "badge";
+            orderBadge.style.background = "#232323";
+            orderBadge.style.color = "#ccc";
+            orderBadge.textContent = `Order: ${item.order ?? 0}`;
+            badges.appendChild(orderBadge);
+
+            const title = document.createElement("div");
+            title.className = "showcase-title";
+            title.textContent = item.title || "Customer Look";
+
+            const meta = document.createElement("div");
+            meta.className = "showcase-meta";
+            meta.textContent =
+              item.productId && typeof item.productId === "object"
+                ? `Linked: ${item.productId.name}`
+                : "No linked product";
+
+            const actions = document.createElement("div");
+            actions.className = "showcase-actions";
+
+            const editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.className = "action-btn";
+            editBtn.textContent = "Edit";
+            editBtn.onclick = () => startEdit(item);
+
+            const toggleBtn = document.createElement("button");
+            toggleBtn.type = "button";
+            toggleBtn.className = "action-btn";
+            toggleBtn.textContent = item.active ? "Hide" : "Show";
+            toggleBtn.onclick = () => toggleActive(item);
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "action-btn danger";
+            delBtn.textContent = "Delete";
+            delBtn.onclick = () => deleteItem(item._id);
+
+            actions.append(editBtn, toggleBtn, delBtn);
+            body.append(badges, title, meta, actions);
+            card.append(img, body);
+            container.appendChild(card);
+          });
+        } catch (err) {
+          console.error("Load showcase error:", err);
+          showToast("Failed to load showcase photos");
+        }
+      }
+
+      function startEdit(item) {
+        document.getElementById("editingId").value = item._id;
+        document.getElementById("imageUrlInput").value = item.image || "";
+        renderPreview(item.image || "");
+        document.getElementById("customerTitle").value = item.title || "";
+        document.getElementById("linkedProduct").value =
+          item.productId && typeof item.productId === "object"
+            ? item.productId._id
+            : item.productId || "";
+        document.getElementById("displayOrder").value = String(item.order ?? 0);
+        document.getElementById("activeFlag").checked = Boolean(item.active);
+
+        document.getElementById("formHeading").textContent = "Edit Showcase Photo";
+        document.getElementById("saveBtn").textContent = "Update Photo";
+        document.getElementById("cancelEditBtn").style.display = "inline-block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function resetForm() {
+        document.getElementById("showcaseForm").reset();
+        document.getElementById("editingId").value = "";
+        document.getElementById("activeFlag").checked = true;
+        document.getElementById("displayOrder").value = "0";
+        document.getElementById("uploadStatus").textContent =
+          "JPG, PNG, WEBP or AVIF (max 8 MB)";
+        renderPreview("");
+        document.getElementById("formHeading").textContent = "Add Customer Photo";
+        document.getElementById("saveBtn").textContent = "Add to Showcase";
+        document.getElementById("cancelEditBtn").style.display = "none";
+      }
+
+      async function toggleActive(item) {
+        try {
+          const res = await fetch(`/api/showcase/${item._id}`, {
+            method: "PUT",
+            headers: authHeaders(true),
+            body: JSON.stringify({ active: !item.active }),
+          });
+          if (handleUnauthorized(res.status)) return;
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || "Update failed");
+          showToast(item.active ? "Hidden from homepage" : "Visible on homepage");
+          await loadShowcase();
+        } catch (err) {
+          showToast(err.message || "Could not update photo");
+        }
+      }
+
+      async function deleteItem(id) {
+        if (!confirm("Delete this customer showcase photo?")) return;
+        try {
+          const res = await fetch(`/api/showcase/${id}`, {
+            method: "DELETE",
+            headers: authHeaders(),
+          });
+          if (handleUnauthorized(res.status)) return;
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || "Delete failed");
+          showToast("Photo deleted");
+          await loadShowcase();
+        } catch (err) {
+          showToast(err.message || "Could not delete photo");
+        }
+      }
+
+      document
+        .getElementById("showcaseForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (isUploading) {
+            showToast("Please wait until photo upload finishes.");
+            return;
+          }
+
+          const editingId = document.getElementById("editingId").value;
+          const payload = {
+            image: document.getElementById("imageUrlInput").value.trim(),
+            title: document.getElementById("customerTitle").value.trim(),
+            productId: document.getElementById("linkedProduct").value,
+            order: Number(document.getElementById("displayOrder").value) || 0,
+            active: document.getElementById("activeFlag").checked,
+          };
+
+          const url = editingId ? `/api/showcase/${editingId}` : "/api/showcase";
+          const method = editingId ? "PUT" : "POST";
+
+          try {
+            const res = await fetch(url, {
+              method,
+              headers: authHeaders(true),
+              body: JSON.stringify(payload),
+            });
+            if (handleUnauthorized(res.status)) return;
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || "Save failed");
+
+            showToast(
+              data.message || (editingId ? "Updated!" : "Added to Customer Showcase!"),
+            );
+            resetForm();
+            await loadShowcase();
+          } catch (err) {
+            showToast(err.message || "Unable to save showcase photo");
+          }
+        });
+
+      Promise.all([loadProducts(), loadShowcase()]);
+    </script>
+  </body>
+</html>
+

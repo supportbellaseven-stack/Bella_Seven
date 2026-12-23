@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Admin Orders | Bella Seven</title>
+    <link rel="stylesheet" href="../css/admin-orders.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <!-- 🔐 ADMIN PROTECTION -->
+    <script>
+      if (localStorage.getItem("adminLoggedIn") !== "true") {
+        window.location.href = "/admin-login.html";
+      }
+    </script>
+
+    <header class="admin-header">
+      <h1>Bella Seven – Admin View Orders</h1>
+
+      <div class="top-actions">
+        <a href="/admin-pages/dashboard.html">
+          <button class="dashboard-btn">Dashboard</button>
+        </a>
+
+        <!-- <button onclick="adminLogout()" class="logout-btn">Logout</button> -->
+      </div>
+    </header>
+
+    <!-- 📊 STATS -->
+    <section class="stats">
+      <div class="stat-card">
+        <h3 id="totalOrders">0</h3>
+        <p>Total Orders</p>
+      </div>
+
+      <div class="stat-card">
+        <h3 id="totalRevenue">₹0</h3>
+        <p>Total Revenue</p>
+      </div>
+
+      <div class="stat-card">
+        <h3 id="pendingOrders">0</h3>
+        <p>Pending Orders</p>
+      </div>
+    </section>
+    <section style="padding: 30px">
+      <canvas id="ordersChart" height="100"></canvas>
+    </section>
+
+    <h2 class="section-title">All Orders</h2>
+
+    <div class="controls">
+      <input
+        type="text"
+        id="searchBox"
+        placeholder="Search by Order ID..."
+        onkeyup="renderOrders()"
+      />
+
+      <select
+        id="statusFilter"
+        onchange="renderOrders()"
+        style="cursor: pointer"
+      >
+        <option value="All">All Status</option>
+        <option value="Placed">Placed</option>
+        <option value="Shipped">Shipped</option>
+        <option value="Delivered">Delivered</option>
+        <option value="ReturnRequested">Return Requests</option>
+      </select>
+
+      <select id="dateFilter" onchange="renderOrders()" style="cursor: pointer">
+        <option value="All">All Time</option>
+        <option value="Today">Today</option>
+        <option value="Week">Last 7 Days</option>
+        <option value="Month">This Month</option>
+      </select>
+    </div>
+
+    <div id="orders" class="orders-container"></div>
+
+    <script>
+      let lastOrderCount = 0;
+
+      const notifySound = new Audio("/sounds/notification mp3.wav");
+
+      let allOrders = [];
+      let ordersChartInstance = null;
+
+      // LOAD ORDERS
+      async function loadOrders() {
+        // Remember currently opened order details
+        const openDetails = new Set();
+
+        document.querySelectorAll('[id^="admin-details-"]').forEach((box) => {
+          if (box.style.display === "block") {
+            openDetails.add(box.id.replace("admin-details-", ""));
+          }
+        });
+
+        const res = await fetch("/api/orders/admin/all", {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("adminToken")}`,
+          },
+        });
+
+        allOrders = await res.json();
+
+        // 🔔 PLAY SOUND IF NEW ORDER ARRIVED
+
+        if (allOrders.length > lastOrderCount) {
+          notifySound.play();
+        }
+
+        lastOrderCount = allOrders.length;
+
+        renderOrders();
+
+        // Restore previously opened details
+        openDetails.forEach((id) => {
+          const box = document.getElementById("admin-details-" + id);
+
+          if (box) {
+            box.style.display = "block";
+          }
+        });
+
+        drawChart();
+      }
+
+      // RENDER ORDERS
+      function renderOrders() {
+        const search = document.getElementById("searchBox").value.toLowerCase();
+        const filter = document.getElementById("statusFilter").value;
+        const dateFilter = document.getElementById("dateFilter").value;
+        const now = new Date();
+
+        const box = document.getElementById("orders");
+        box.innerHTML = "";
+
+        // FILTER LOGIC
+        let orders = allOrders.filter((o) => {
+          const matchSearch = o._id.toLowerCase().includes(search);
+          const matchStatus =
+            filter === "All" ||
+            (filter === "ReturnRequested"
+              ? Boolean(o.returnRequest && o.returnRequest.status && o.returnRequest.status !== "None")
+              : o.status === filter);
+
+          // DATE FILTER
+          const orderDate = new Date(o.createdAt);
+          let matchDate = true;
+
+          if (dateFilter === "Today") {
+            matchDate = orderDate.toDateString() === now.toDateString();
+          }
+
+          if (dateFilter === "Week") {
+            const diff = (now - orderDate) / (1000 * 60 * 60 * 24);
+            matchDate = diff <= 7;
+          }
+
+          if (dateFilter === "Month") {
+            matchDate =
+              orderDate.getMonth() === now.getMonth() &&
+              orderDate.getFullYear() === now.getFullYear();
+          }
+
+          return matchSearch && matchStatus && matchDate;
+        });
+
+        // STATS
+        document.getElementById("totalOrders").innerText = orders.length;
+
+        let revenue = 0;
+        let pending = 0;
+
+        orders.forEach((o) => {
+          revenue += o.totalAmount;
+          if (o.status === "Placed") pending++;
+        });
+
+        document.getElementById("totalRevenue").innerText = "₹" + revenue;
+        document.getElementById("pendingOrders").innerText = pending;
+
+        // SHOW ORDERS
+        orders.forEach((order) => {
+          const itemsHtml = order.items
+            .map(
+              (item) => `
+      <div class="order-item">
+        <img src="${item.image}">
+        <div>
+          <p class="item-name">${item.name}</p>
+          ${item.selectedColor ? `<p style="color:#d4af37;font-size:12.5px;">Shade: ${item.selectedColor}</p>` : ""}
+          <p>Qty: ${item.qty}</p>
+          <p class="item-price">₹${item.price * item.qty}</p>
+        </div>
+      </div>
+    `,
+            )
+            .join("");
+
+          const rr = order.returnRequest;
+          const hasReturn = Boolean(rr && rr.status && rr.status !== "None");
+          const safeEscape = (s) =>
+            String(s || "")
+              .replace(/&/g, "&amp;")
+              .replace(/</g, "&lt;")
+              .replace(/>/g, "&gt;")
+              .replace(/"/g, "&quot;")
+              .replace(/'/g, "&#39;");
+
+          const returnHtml = hasReturn
+            ? `
+              <div class="shipping-management" style="margin-top: 14px; border-color: rgba(212, 175, 55, 0.55); background: #fffaf0;">
+                <h4 style="color: #9b6a00;">Return / Exchange Request (${safeEscape(rr.status)})</h4>
+                <p style="margin: 4px 0; font-size: 13px;"><b>Type:</b> ${safeEscape(rr.type || "Return")}</p>
+                <p style="margin: 4px 0; font-size: 13px;"><b>Reason:</b> ${safeEscape(rr.reason || "—")}</p>
+                ${rr.details ? `<p style="margin: 4px 0; font-size: 13px;"><b>Customer Note:</b> ${safeEscape(rr.details)}</p>` : ""}
+                <p style="margin: 4px 0 10px; font-size: 12px; color: #666;"><b>Requested:</b> ${rr.requestedAt ? new Date(rr.requestedAt).toLocaleString() : "—"}</p>
+                <div class="shipping-fields">
+                  <div class="shipping-field">
+                    <label>Return Status</label>
+                    <select id="return-status-${order._id}" style="cursor: pointer; padding: 8px; border-radius: 6px; border: 1px solid #d4cfc3;">
+                      ${["Requested", "Approved", "Picked Up", "Refunded", "Rejected"]
+                        .map((st) => `<option value="${st}" ${rr.status === st ? "selected" : ""}>${st}</option>`)
+                        .join("")}
+                    </select>
+                  </div>
+                  <div class="shipping-field">
+                    <label>Admin Note (Shown to Customer)</label>
+                    <input
+                      type="text"
+                      id="return-note-${order._id}"
+                      value="${safeEscape(rr.adminNote || "")}"
+                      placeholder="e.g. Pickup scheduled for tomorrow"
+                    >
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  class="save-shipping-btn"
+                  onclick="saveReturnStatus('${order._id}')"
+                >
+                  Save Return Status
+                </button>
+              </div>
+            `
+            : "";
+
+          const div = document.createElement("div");
+          div.className = "order-card";
+
+          div.innerHTML = `
+      <div class="order-top">
+        <div>
+          <h3>Order ID</h3>
+          <p>${order._id}</p>
+        </div>
+        <div>
+          <p><b>User:</b> ${order.userId}</p>
+          <p><b>Total:</b> ₹${order.totalAmount}</p>
+        </div>
+      </div>
+
+      <p class="status-row">
+
+        <button onclick="deleteOrder('${order._id}')"
+         style="
+         background:#b91c1c;
+         color:white;
+         border:none;
+         padding:6px 12px;
+         border-radius:6px;
+         cursor:pointer;
+         margin-top:8px;
+         ">
+         Delete Order
+       </button>
+
+        <b>Status:</b>
+        <select 
+          class="status-${order.status.toLowerCase()}"
+          onchange="updateStatus('${order._id}', this.value); this.className='status-'+this.value.toLowerCase();" style="cursor:pointer;">
+
+          <option ${order.status === "Placed" ? "selected" : ""}>Placed</option>
+
+<option ${order.status === "Confirmed" ? "selected" : ""}>
+  Confirmed
+</option>
+
+<option ${order.status === "Packed" ? "selected" : ""}>
+  Packed
+</option>
+
+<option ${order.status === "Shipped" ? "selected" : ""}>
+  Shipped
+</option>
+
+<option ${order.status === "Out For Delivery" ? "selected" : ""}>
+  Out For Delivery
+</option>
+
+<option ${order.status === "Delivered" ? "selected" : ""}>
+  Delivered
+</option>
+
+<option ${order.status === "Cancelled" ? "selected" : ""}>
+  Cancelled
+</option>
+
+        </select>
+        ${
+          hasReturn
+            ? `<span style="display:inline-block;margin-left:8px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#fff5d9;color:#9b6a00;border:1px solid #ead49a;">Return: ${safeEscape(rr.status)}</span>`
+            : ""
+        }
+      </p>
+
+      <button onclick="toggleAdminDetails('${order._id}')" style="cursor:pointer;">
+          View Details
+      </button>
+
+      <div id="admin-details-${order._id}" style="display:none; margin-top:10px;">
+
+         <p><b>Address:</b> ${order.address}</p>
+         <p><b>Date:</b> ${new Date(order.createdAt).toLocaleString()}</p>
+
+         <!-- ==============================
+     COURIER & TRACKING
+============================== -->
+
+<div class="shipping-management">
+
+    <h4>Shipping Information</h4>
+
+    <div class="shipping-fields">
+
+        <div class="shipping-field">
+
+            <label>
+                Courier Partner
+            </label>
+
+            <input
+                type="text"
+                id="courier-${order._id}"
+                value="${order.courier || ""}"
+                placeholder="e.g. Delhivery"
+            >
+
+        </div>
+
+        <div class="shipping-field">
+
+            <label>
+                Tracking Number
+            </label>
+
+            <input
+                type="text"
+                id="tracking-${order._id}"
+                value="${order.trackingNumber || ""}"
+                placeholder="e.g. DEL123456789"
+            >
+
+        </div>
+
+    </div>
+
+    <button
+        class="save-shipping-btn"
+        onclick="saveShippingInfo('${order._id}')"
+    >
+        Save Shipping Details
+    </button>
+
+</div>
+
+          ${returnHtml}
+
+          <div class="items-box">
+            ${itemsHtml}
+          </div>
+
+      </div>
+
+
+      
+    `;
+
+          box.appendChild(div);
+        });
+      }
+
+      // UPDATE STATUS
+      async function updateStatus(orderId, status) {
+        await fetch("/api/orders/admin/update-status/" + orderId, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("adminToken")}`,
+          },
+          body: JSON.stringify({ status }),
+        });
+
+        loadOrders();
+      }
+
+      async function saveShippingInfo(orderId) {
+        const courierInput = document.getElementById(`courier-${orderId}`);
+
+        const trackingInput = document.getElementById(`tracking-${orderId}`);
+
+        const courier = courierInput.value.trim();
+
+        const trackingNumber = trackingInput.value.trim();
+
+        try {
+          const order = allOrders.find((item) => item._id === orderId);
+
+          if (!order) {
+            alert("Order not found.");
+            return;
+          }
+
+          const res = await fetch(
+            "/api/orders/admin/update-status/" + orderId,
+            {
+              method: "PUT",
+
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${localStorage.getItem("adminToken")}`,
+              },
+
+              body: JSON.stringify({
+                status: order.status,
+                courier,
+                trackingNumber,
+              }),
+            },
+          );
+
+          const data = await res.json();
+
+          if (!res.ok || !data.success) {
+            throw new Error(data.message || "Unable to save shipping details");
+          }
+
+          alert("Shipping details updated successfully.");
+
+          // await loadOrders();
+        } catch (err) {
+          console.error("Shipping update failed:", err);
+
+          alert("Unable to update shipping details.");
+        }
+      }
+
+      async function saveReturnStatus(orderId) {
+        const statusEl = document.getElementById(`return-status-${orderId}`);
+        const noteEl = document.getElementById(`return-note-${orderId}`);
+        if (!statusEl) return;
+
+        try {
+          const res = await fetch(`/api/orders/admin/return-status/${orderId}`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${localStorage.getItem("adminToken")}`,
+            },
+            body: JSON.stringify({
+              status: statusEl.value,
+              adminNote: noteEl ? noteEl.value.trim() : "",
+            }),
+          });
+
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            throw new Error(data.message || "Unable to update return status");
+          }
+
+          alert("Return status updated successfully.");
+          await loadOrders();
+        } catch (err) {
+          console.error("Return status update failed:", err);
+          alert(err.message || "Unable to update return status.");
+        }
+      }
+
+      // LOGOUT
+      function adminLogout() {
+        localStorage.removeItem("adminLoggedIn");
+        localStorage.removeItem("adminToken");
+        window.location.href = "/admin-login.html";
+      }
+
+      loadOrders();
+
+      // =====================================
+      // BELLA SEVEN - SMART ADMIN POLLING
+      // =====================================
+
+      let adminPollingTimer = null;
+      let isEditingShipping = false;
+
+      // Pause polling while admin is entering
+      // courier / tracking information
+      document.addEventListener("focusin", (event) => {
+        if (
+          event.target.matches('input[id^="courier-"], input[id^="tracking-"], input[id^="return-note-"], select[id^="return-status-"]')
+        ) {
+          isEditingShipping = true;
+        }
+      });
+
+      document.addEventListener("focusout", (event) => {
+        if (
+          event.target.matches('input[id^="courier-"], input[id^="tracking-"], input[id^="return-note-"], select[id^="return-status-"]')
+        ) {
+          isEditingShipping = false;
+        }
+      });
+
+      // =====================================
+      // AUTO REFRESH EVERY 5 SECONDS
+      // =====================================
+
+      adminPollingTimer = setInterval(() => {
+        // Don't refresh while admin is typing
+        if (isEditingShipping) {
+          return;
+        }
+
+        loadOrders();
+      }, 5000);
+
+      function toggleAdminDetails(id) {
+        const box = document.getElementById("admin-details-" + id);
+        box.style.display = box.style.display === "none" ? "block" : "none";
+      }
+
+      async function deleteOrder(id) {
+        if (!confirm("Delete this order permanently?")) return;
+
+        await fetch("/api/orders/admin/delete/" + id, {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("adminToken")}`,
+          },
+        });
+
+        alert("Order deleted 🗑️");
+
+        loadOrders(); // refresh list
+      }
+
+      function drawChart() {
+        const last7 = {};
+
+        // init last 7 days
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          const key = d.toLocaleDateString();
+          last7[key] = { orders: 0, revenue: 0 };
+        }
+
+        // fill data
+        allOrders.forEach((o) => {
+          const key = new Date(o.createdAt).toLocaleDateString();
+          if (last7[key]) {
+            last7[key].orders++;
+            last7[key].revenue += o.totalAmount;
+          }
+        });
+
+        const labels = Object.keys(last7);
+        const ordersData = labels.map((d) => last7[d].orders);
+        const revenueData = labels.map((d) => last7[d].revenue);
+
+        const ctx = document.getElementById("ordersChart");
+        if (!ctx) return;
+
+        if (ordersChartInstance) {
+          ordersChartInstance.data.labels = labels;
+          ordersChartInstance.data.datasets[0].data = ordersData;
+          ordersChartInstance.data.datasets[1].data = revenueData;
+          ordersChartInstance.update("none");
+          return;
+        }
+
+        const existingChart =
+          typeof Chart.getChart === "function" ? Chart.getChart(ctx) : null;
+        if (existingChart) {
+          existingChart.destroy();
+        }
+
+        ordersChartInstance = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels,
+            datasets: [
+              {
+                label: "Orders",
+                data: ordersData,
+                tension: 0.3,
+              },
+              {
+                label: "Revenue",
+                data: revenueData,
+                tension: 0.3,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: { position: "top" },
+            },
+          },
+        });
+      }
+    </script>
+  </body>
+</html>

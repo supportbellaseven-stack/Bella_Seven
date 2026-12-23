@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage Store Pages &amp; Contact | Bella Seven Admin</title>
+
+    <script>
+      if (
+        localStorage.getItem("adminLoggedIn") !== "true" ||
+        !localStorage.getItem("adminToken")
+      ) {
+        window.location.href = "/admin-pages/admin-login.html";
+      }
+    </script>
+
+    <link rel="stylesheet" href="../css/admin-dashboard.css" />
+    <link rel="stylesheet" href="../css/admin-site-pages.css" />
+  </head>
+
+  <body>
+    <main class="site-pages-admin">
+      <header class="pages-header">
+        <div>
+          <p class="pages-eyebrow">BELLA SEVEN ADMIN</p>
+          <h1>Manage Store Pages &amp; Contact</h1>
+          <p>
+            Edit Contact Us, Shipping, Returns, About Us, Privacy Policy, Terms
+            &amp; Conditions, and view customer inquiries.
+          </p>
+        </div>
+
+        <a href="/admin-pages/dashboard.html" class="pages-back-btn">
+          ← Back to Dashboard
+        </a>
+      </header>
+
+      <div class="page-tabs" id="pageTabs">
+        <button type="button" class="page-tab-btn active" data-slug="contact">
+          Contact Us
+        </button>
+        <button type="button" class="page-tab-btn" data-slug="shipping">
+          Shipping
+        </button>
+        <button type="button" class="page-tab-btn" data-slug="returns">
+          Returns
+        </button>
+        <button type="button" class="page-tab-btn" data-slug="about">
+          About Us
+        </button>
+        <button type="button" class="page-tab-btn" data-slug="privacy-policy">
+          Privacy Policy
+        </button>
+        <button type="button" class="page-tab-btn" data-slug="terms">
+          Terms &amp; Conditions
+        </button>
+        <button type="button" class="page-tab-btn" data-slug="__messages__">
+          Customer Messages (<span id="msgCountBadge">0</span>)
+        </button>
+      </div>
+
+      <!-- PAGE EDITOR -->
+      <section class="editor-card" id="pageEditorCard">
+        <div class="editor-top-bar">
+          <h3 id="editorTitle">Edit Page</h3>
+          <a
+            id="viewLiveLink"
+            class="view-live-link"
+            href="/contact.html"
+            target="_blank"
+          >
+            View Live Page ↗
+          </a>
+        </div>
+
+        <form id="pageForm">
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="pageEyebrow">Eyebrow Tag</label>
+              <input type="text" id="pageEyebrow" placeholder="BELLA SEVEN" />
+            </div>
+
+            <div class="form-field">
+              <label for="pageTitle">Page Title</label>
+              <input type="text" id="pageTitle" required />
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="pageSubtitle">Header Subtitle / Intro</label>
+            <textarea id="pageSubtitle" rows="2"></textarea>
+          </div>
+
+          <div class="form-field" id="lastUpdatedWrap">
+            <label for="pageLastUpdated">Last Updated Label (Optional)</label>
+            <input
+              type="text"
+              id="pageLastUpdated"
+              placeholder="e.g. Last Updated: November 2026"
+            />
+          </div>
+
+          <!-- CONTACT FIELDS -->
+          <div id="contactFieldsWrap" style="display: none">
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label for="contactEmail">Support Email</label>
+                <input type="email" id="contactEmail" />
+              </div>
+
+              <div class="form-field">
+                <label for="contactPhone">Phone Number</label>
+                <input type="text" id="contactPhone" />
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label for="contactAddress">Studio / Business Address</label>
+                <input type="text" id="contactAddress" />
+              </div>
+
+              <div class="form-field">
+                <label for="contactHours">Support Hours</label>
+                <input type="text" id="contactHours" />
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label for="contactWhatsapp">WhatsApp Number (digits with 91)</label>
+                <input type="text" id="contactWhatsapp" placeholder="919571779375" />
+              </div>
+
+              <div class="form-field">
+                <label for="contactInstagram">Instagram URL</label>
+                <input type="url" id="contactInstagram" />
+              </div>
+            </div>
+          </div>
+
+          <!-- POLICY / ABOUT SECTIONS EDITOR -->
+          <div id="sectionsWrap">
+            <div class="sections-header">
+              <h4>Page Content Sections</h4>
+              <button type="button" id="addSectionBtn" class="btn-add-sec">
+                + Add Section
+              </button>
+            </div>
+            <div id="sectionsList"></div>
+          </div>
+
+          <button type="submit" id="savePageBtn" class="btn-save-page">
+            Save Page Changes
+          </button>
+        </form>
+      </section>
+
+      <!-- CUSTOMER MESSAGES INBOX -->
+      <section class="editor-card" id="messagesCard" style="display: none">
+        <div class="editor-top-bar">
+          <h3>Customer Contact Messages</h3>
+        </div>
+        <div id="messagesList" class="messages-list"></div>
+      </section>
+    </main>
+
+    <div id="toast"></div>
+
+    <script>
+      const token = localStorage.getItem("adminToken");
+      const PAGE_URLS = {
+        contact: "/contact.html",
+        shipping: "/pages/shipping.html",
+        returns: "/pages/returns.html",
+        about: "/pages/about.html",
+        "privacy-policy": "/pages/privacy-policy.html",
+        terms: "/pages/terms.html",
+      };
+
+      let pagesBySlug = {};
+      let activeSlug = "contact";
+      let draftSections = [];
+      let allMessages = [];
+
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 3000);
+      }
+
+      function handleUnauthorized(status) {
+        if (status === 401 || status === 403) {
+          localStorage.removeItem("adminToken");
+          localStorage.removeItem("adminLoggedIn");
+          window.location.href = "/admin-pages/admin-login.html";
+          return true;
+        }
+        return false;
+      }
+
+      function renderSectionsEditor() {
+        const list = document.getElementById("sectionsList");
+        list.replaceChildren();
+
+        if (draftSections.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "empty-state";
+          empty.textContent = "No sections yet. Click '+ Add Section' above.";
+          list.appendChild(empty);
+          return;
+        }
+
+        draftSections.forEach((sec, index) => {
+          const card = document.createElement("div");
+          card.className = "section-item-card";
+
+          const top = document.createElement("div");
+          top.className = "section-item-top";
+
+          const label = document.createElement("span");
+          label.textContent = `Section ${index + 1}`;
+
+          const ctrls = document.createElement("div");
+          ctrls.className = "section-item-controls";
+
+          if (index > 0) {
+            const upBtn = document.createElement("button");
+            upBtn.type = "button";
+            upBtn.className = "btn-mini";
+            upBtn.textContent = "↑";
+            upBtn.addEventListener("click", () => {
+              const tmp = draftSections[index - 1];
+              draftSections[index - 1] = draftSections[index];
+              draftSections[index] = tmp;
+              renderSectionsEditor();
+            });
+            ctrls.appendChild(upBtn);
+          }
+
+          if (index < draftSections.length - 1) {
+            const downBtn = document.createElement("button");
+            downBtn.type = "button";
+            downBtn.className = "btn-mini";
+            downBtn.textContent = "↓";
+            downBtn.addEventListener("click", () => {
+              const tmp = draftSections[index + 1];
+              draftSections[index + 1] = draftSections[index];
+              draftSections[index] = tmp;
+              renderSectionsEditor();
+            });
+            ctrls.appendChild(downBtn);
+          }
+
+          const rmBtn = document.createElement("button");
+          rmBtn.type = "button";
+          rmBtn.className = "btn-mini danger";
+          rmBtn.textContent = "Remove";
+          rmBtn.addEventListener("click", () => {
+            draftSections.splice(index, 1);
+            renderSectionsEditor();
+          });
+          ctrls.appendChild(rmBtn);
+
+          top.append(label, ctrls);
+
+          const hField = document.createElement("div");
+          hField.className = "form-field";
+          const hLabel = document.createElement("label");
+          hLabel.textContent = "Section Heading";
+          const hInput = document.createElement("input");
+          hInput.type = "text";
+          hInput.value = sec.heading || "";
+          hInput.addEventListener("input", () => {
+            draftSections[index].heading = hInput.value;
+          });
+          hField.append(hLabel, hInput);
+
+          const bField = document.createElement("div");
+          bField.className = "form-field";
+          const bLabel = document.createElement("label");
+          bLabel.textContent = "Paragraph Text";
+          const bArea = document.createElement("textarea");
+          bArea.rows = 3;
+          bArea.value = sec.body || "";
+          bArea.addEventListener("input", () => {
+            draftSections[index].body = bArea.value;
+          });
+          bField.append(bLabel, bArea);
+
+          const blField = document.createElement("div");
+          blField.className = "form-field";
+          const blLabel = document.createElement("label");
+          blLabel.textContent = "Bullet Points (optional, one per line)";
+          const blArea = document.createElement("textarea");
+          blArea.rows = 2;
+          blArea.value = Array.isArray(sec.bullets)
+            ? sec.bullets.join("\n")
+            : sec.bullets || "";
+          blArea.addEventListener("input", () => {
+            draftSections[index].bullets = blArea.value
+              .split(/\r?\n/)
+              .map((line) => line.trim())
+              .filter(Boolean);
+          });
+          blField.append(blLabel, blArea);
+
+          card.append(top, hField, bField, blField);
+          list.appendChild(card);
+        });
+      }
+
+      function renderMessages() {
+        const list = document.getElementById("messagesList");
+        document.getElementById("msgCountBadge").textContent = allMessages.length;
+        list.replaceChildren();
+
+        if (allMessages.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "empty-state";
+          empty.textContent = "No customer contact messages yet.";
+          list.appendChild(empty);
+          return;
+        }
+
+        allMessages.forEach((m) => {
+          const card = document.createElement("div");
+          card.className = "msg-card";
+
+          const top = document.createElement("div");
+          top.className = "msg-card-top";
+
+          const sender = document.createElement("span");
+          sender.className = "msg-sender";
+          sender.textContent = `${m.name} (${m.email}${m.phone ? " • " + m.phone : ""})`;
+
+          const meta = document.createElement("span");
+          meta.className = "msg-meta";
+          meta.textContent = m.createdAt
+            ? new Date(m.createdAt).toLocaleString("en-IN")
+            : "";
+
+          top.append(sender, meta);
+
+          const subj = document.createElement("div");
+          subj.className = "msg-subject";
+          subj.textContent = `Subject: ${m.subject || "General Inquiry"}`;
+
+          const body = document.createElement("p");
+          body.className = "msg-body";
+          body.textContent = m.message;
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-mini danger";
+          delBtn.textContent = "Delete Message";
+          delBtn.addEventListener("click", async () => {
+            if (!confirm("Delete this customer message?")) return;
+            try {
+              const res = await fetch(`/api/contact/admin/messages/${m._id}`, {
+                method: "DELETE",
+                headers: { Authorization: `Bearer ${token}` },
+              });
+              if (handleUnauthorized(res.status)) return;
+              if (!res.ok) throw new Error("Delete failed");
+              showToast("Message deleted.");
+              await loadMessages();
+            } catch (err) {
+              showToast("Could not delete message.");
+            }
+          });
+
+          card.append(top, subj, body, delBtn);
+          list.appendChild(card);
+        });
+      }
+
+      function selectTab(slug) {
+        activeSlug = slug;
+        document.querySelectorAll(".page-tab-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.slug === slug);
+        });
+
+        const editorCard = document.getElementById("pageEditorCard");
+        const messagesCard = document.getElementById("messagesCard");
+
+        if (slug === "__messages__") {
+          editorCard.style.display = "none";
+          messagesCard.style.display = "block";
+          renderMessages();
+          return;
+        }
+
+        editorCard.style.display = "block";
+        messagesCard.style.display = "none";
+
+        const page = pagesBySlug[slug];
+        if (!page) return;
+
+        document.getElementById("editorTitle").textContent = `Edit ${page.title}`;
+        document.getElementById("viewLiveLink").href = PAGE_URLS[slug] || "/";
+
+        document.getElementById("pageEyebrow").value = page.eyebrow || "";
+        document.getElementById("pageTitle").value = page.title || "";
+        document.getElementById("pageSubtitle").value = page.subtitle || "";
+        document.getElementById("pageLastUpdated").value =
+          page.lastUpdated || "";
+
+        const isContact = slug === "contact";
+        document.getElementById("contactFieldsWrap").style.display = isContact
+          ? "block"
+          : "none";
+        document.getElementById("sectionsWrap").style.display = isContact
+          ? "none"
+          : "block";
+        document.getElementById("lastUpdatedWrap").style.display = isContact
+          ? "none"
+          : "block";
+
+        if (isContact) {
+          const c = page.contactInfo || {};
+          document.getElementById("contactEmail").value = c.email || "";
+          document.getElementById("contactPhone").value = c.phone || "";
+          document.getElementById("contactAddress").value = c.address || "";
+          document.getElementById("contactHours").value = c.hours || "";
+          document.getElementById("contactWhatsapp").value =
+            c.whatsappNumber || "";
+          document.getElementById("contactInstagram").value =
+            c.instagramUrl || "";
+        } else {
+          draftSections = (page.sections || []).map((s) => ({
+            heading: s.heading || "",
+            body: s.body || "",
+            bullets: Array.isArray(s.bullets) ? [...s.bullets] : [],
+          }));
+          renderSectionsEditor();
+        }
+      }
+
+      document.getElementById("pageTabs").addEventListener("click", (e) => {
+        const btn = e.target.closest(".page-tab-btn");
+        if (!btn) return;
+        selectTab(btn.dataset.slug);
+      });
+
+      document.getElementById("addSectionBtn").addEventListener("click", () => {
+        draftSections.push({ heading: "", body: "", bullets: [] });
+        renderSectionsEditor();
+      });
+
+      document
+        .getElementById("pageForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const btn = document.getElementById("savePageBtn");
+          btn.disabled = true;
+          btn.textContent = "Saving...";
+
+          try {
+            const payload = {
+              eyebrow: document.getElementById("pageEyebrow").value.trim(),
+              title: document.getElementById("pageTitle").value.trim(),
+              subtitle: document.getElementById("pageSubtitle").value.trim(),
+              lastUpdated: document
+                .getElementById("pageLastUpdated")
+                .value.trim(),
+            };
+
+            if (activeSlug === "contact") {
+              payload.contactInfo = {
+                email: document.getElementById("contactEmail").value.trim(),
+                phone: document.getElementById("contactPhone").value.trim(),
+                address: document.getElementById("contactAddress").value.trim(),
+                hours: document.getElementById("contactHours").value.trim(),
+                whatsappNumber: document
+                  .getElementById("contactWhatsapp")
+                  .value.trim(),
+                instagramUrl: document
+                  .getElementById("contactInstagram")
+                  .value.trim(),
+              };
+            } else {
+              payload.sections = draftSections;
+            }
+
+            const res = await fetch(`/api/pages/${activeSlug}`, {
+              method: "PUT",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify(payload),
+            });
+
+            if (handleUnauthorized(res.status)) return;
+
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+              throw new Error(data.message || "Update failed");
+            }
+
+            pagesBySlug[activeSlug] = data.page;
+            showToast("Page updated successfully!");
+          } catch (err) {
+            console.error("Save page error:", err);
+            showToast(err.message || "Failed to save page.");
+          } finally {
+            btn.disabled = false;
+            btn.textContent = "Save Page Changes";
+          }
+        });
+
+      async function loadMessages() {
+        try {
+          const res = await fetch("/api/contact/admin/messages", {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (handleUnauthorized(res.status)) return;
+          const data = await res.json();
+          allMessages = data.messages || [];
+          document.getElementById("msgCountBadge").textContent =
+            allMessages.length;
+          if (activeSlug === "__messages__") renderMessages();
+        } catch (err) {
+          console.error("Load messages error:", err);
+        }
+      }
+
+      async function initAdminPages() {
+        try {
+          const res = await fetch("/api/pages/admin/all", {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (handleUnauthorized(res.status)) return;
+
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            throw new Error(data.message || "Failed to load pages");
+          }
+
+          (data.pages || []).forEach((p) => {
+            pagesBySlug[p.slug] = p;
+          });
+
+          selectTab(activeSlug);
+        } catch (err) {
+          console.error("Load pages error:", err);
+          showToast("Failed to load pages.");
+        }
+
+        await loadMessages();
+      }
+
+      initAdminPages();
+    </script>
+  </body>
+</html>
+

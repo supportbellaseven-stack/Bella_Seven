@@ -1,0 +1,407 @@
+/* =====================================================================
+   BELLA SEVEN — CLASSIC EDITORIAL PRODUCT CARD SYSTEM
+   Minimal luxury gallery layout: clean image frame, wishlist circle,
+   hover quick-add, serif title, INR pricing, product meta chip & shades.
+   ===================================================================== */
+
+.b7-product-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+  cursor: pointer;
+  text-align: center;
+  position: relative;
+  transition: transform 0.28s ease;
+}
+
+.b7-product-card:hover {
+  transform: translateY(-4px);
+}
+
+/* MEDIA FRAME */
+.b7-card-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1.04;
+  background: #f6f4ef;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(15, 42, 37, 0.06);
+}
+
+.b7-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+
+.b7-product-card:hover .b7-card-img {
+  transform: scale(1.04);
+}
+
+/* TOP-LEFT MERCHANDISING BADGES */
+.b7-card-badges {
+  position: absolute;
+  top: 11px;
+  left: 11px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.b7-card-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 2px;
+  font-family: "Poppins", sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.b7-card-badge.new {
+  background: #0f2a25;
+  color: #f6ead0;
+}
+
+.b7-card-badge.best {
+  background: #d4af37;
+  color: #161616;
+}
+
+.b7-card-badge.sold-out {
+  background: rgba(34, 34, 34, 0.85);
+  color: #ffffff;
+}
+
+/* TOP-RIGHT WISHLIST HEART BUTTON */
+.b7-card-wishlist {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  background: rgba(255, 255, 255, 0.96);
+  color: #1f1f1f;
+  font-size: 18px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  z-index: 5;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+  transition: transform 0.22s ease, background 0.22s ease, color 0.22s ease;
+}
+
+.b7-card-wishlist:hover {
+  transform: scale(1.08);
+  background: #ffffff;
+}
+
+.b7-card-wishlist.active {
+  color: #c62828;
+}
+
+/* DOCKED QUICK ADD TO CART BAR (Hover reveal on desktop, subtle bar on touch) */
+.b7-card-quick-add {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  border: none;
+  border-radius: 0;
+  padding: 11px 14px;
+  background: rgba(15, 42, 37, 0.93);
+  backdrop-filter: blur(6px);
+  color: #f6ead0;
+  font-family: "Poppins", sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  cursor: pointer;
+  z-index: 4;
+  opacity: 0;
+  transform: translateY(100%);
+  transition: opacity 0.26s ease, transform 0.26s ease, background 0.22s ease, color 0.22s ease;
+}
+
+.b7-product-card:hover .b7-card-quick-add,
+.b7-product-card:focus-within .b7-card-quick-add {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.b7-card-quick-add:hover:not(:disabled) {
+  background: #c9a96e;
+  color: #121212;
+}
+
+.b7-card-quick-add:disabled {
+  background: rgba(55, 55, 55, 0.85);
+  color: #e2e2e2;
+  cursor: not-allowed;
+}
+
+/* CARD EDITORIAL DETAILS BODY */
+.b7-card-body {
+  padding: 14px 6px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.b7-card-title {
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #191919;
+  letter-spacing: 0.15px;
+  text-transform: capitalize;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  max-width: 100%;
+  transition: color 0.2s ease;
+}
+
+.b7-product-card:hover .b7-card-title {
+  color: #0f2a25;
+}
+
+/* PRICE LINE */
+.b7-card-price {
+  margin: 1px 0 0;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-family: "Playfair Display", Georgia, serif;
+}
+
+.b7-price-current {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1b1b1b;
+  letter-spacing: 0.2px;
+}
+
+.b7-price-original {
+  font-size: 13px;
+  color: #8b857c;
+  font-weight: 400;
+  text-decoration: line-through;
+}
+
+.b7-price-save {
+  font-family: "Poppins", sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #0f5132;
+  letter-spacing: 0.3px;
+}
+
+/* INFO & SPECIFICATION ROW (Classic centered line + bordered tag) */
+.b7-card-meta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+  font-family: "Poppins", sans-serif;
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: #2f2f2f;
+}
+
+.b7-card-meta-text {
+  font-weight: 500;
+  color: #363636;
+}
+
+.b7-card-meta-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border: 1px solid #2b2b2b;
+  border-radius: 2px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #161616;
+  background: #ffffff;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.b7-product-card:hover .b7-card-meta-chip {
+  background: #0f2a25;
+  border-color: #0f2a25;
+  color: #f6ead0;
+}
+
+.b7-card-meta-chip.low-stock {
+  border-color: #9e6b1d;
+  color: #7a4f0a;
+}
+
+.b7-product-card:hover .b7-card-meta-chip.low-stock {
+  background: #9e6b1d;
+  border-color: #9e6b1d;
+  color: #ffffff;
+}
+
+/* INTERACTIVE SHADE SWATCHES */
+.b7-card-shades-wrap {
+  margin-top: 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.b7-card-shades {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.b7-shade-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-sizing: border-box;
+}
+
+.b7-shade-dot:hover {
+  transform: scale(1.16);
+}
+
+.b7-shade-dot.active {
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1.5px #0f2a25;
+  transform: scale(1.06);
+}
+
+.b7-shade-caption {
+  font-family: "Poppins", sans-serif;
+  font-size: 10.5px;
+  color: #6b655c;
+  letter-spacing: 0.2px;
+  line-height: 1.2;
+}
+
+.b7-shade-caption strong {
+  color: #1f1f1f;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+/* MOBILE & TOUCH SUPPORT */
+@media (hover: none), (max-width: 768px) {
+  .b7-card-quick-add {
+    opacity: 1;
+    transform: translateY(0);
+    padding: 8px 10px;
+    font-size: 10.5px;
+    background: rgba(15, 42, 37, 0.88);
+  }
+}
+
+@media (max-width: 600px) {
+  .b7-card-quick-add {
+    padding: 7px 8px;
+    font-size: 10px;
+    letter-spacing: 0.5px;
+  }
+
+  .b7-card-body {
+    padding: 10px 4px 4px;
+    gap: 4px;
+  }
+
+  .b7-card-title {
+    font-size: 14.5px;
+  }
+
+  .b7-price-current {
+    font-size: 14px;
+  }
+
+  .b7-price-original {
+    font-size: 12px;
+  }
+
+  .b7-price-save {
+    font-size: 10px;
+  }
+
+  .b7-card-meta {
+    font-size: 10.5px;
+    gap: 4px;
+  }
+
+  .b7-card-meta-chip {
+    font-size: 9.5px;
+    padding: 2px 5px;
+  }
+
+  .b7-card-wishlist {
+    width: 32px;
+    height: 32px;
+    font-size: 15px;
+    top: 8px;
+    right: 8px;
+  }
+
+  .b7-card-badges {
+    top: 8px;
+    left: 8px;
+    gap: 4px;
+  }
+
+  .b7-card-badge {
+    font-size: 9px;
+    padding: 3px 6px;
+  }
+
+  .b7-shade-dot {
+    width: 13px;
+    height: 13px;
+  }
+
+  .b7-shade-caption {
+    font-size: 10px;
+  }
+}
+

@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage Hero Section | Bella Seven Admin</title>
+    <link rel="stylesheet" href="../css/admin-dashboard.css" />
+    <link rel="stylesheet" href="../css/admin-banners.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Playfair+Display:wght@500;600;700&family=Poppins:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      .hero-admin-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        align-items: start;
+      }
+
+      .hero-preview-box {
+        width: 100%;
+        height: 220px;
+        border-radius: 12px;
+        background: #0a0c0a;
+        border: 1px dashed rgba(212, 175, 55, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        margin-bottom: 14px;
+        position: relative;
+      }
+
+      .hero-preview-box video,
+      .hero-preview-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background: #000000;
+        display: block;
+      }
+
+      .hero-preview-placeholder {
+        color: #9ba89f;
+        font-size: 13px;
+        text-align: center;
+        padding: 16px;
+      }
+
+      .hero-upload-row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+
+      .hero-upload-btn {
+        background: rgba(212, 175, 55, 0.14);
+        color: #f3d98b;
+        border: 1px solid rgba(212, 175, 55, 0.4);
+        border-radius: 8px;
+        padding: 9px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s ease;
+      }
+
+      .hero-upload-btn:hover {
+        background: rgba(212, 175, 55, 0.24);
+      }
+
+      .hero-reset-btn {
+        background: transparent;
+        color: #c5cec8;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 8px;
+        padding: 9px 12px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+
+      .hero-reset-btn:hover {
+        border-color: rgba(212, 175, 55, 0.5);
+        color: #f3d98b;
+      }
+
+      .hero-mode-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      .hero-mode-tab {
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.03);
+        color: #c5cec8;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: center;
+        transition: all 0.2s ease;
+      }
+
+      .hero-mode-tab.active {
+        background: rgba(212, 175, 55, 0.18);
+        border-color: #d4af37;
+        color: #f6e09b;
+      }
+
+      .hero-save-bar {
+        margin-top: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        background: rgba(18, 22, 19, 0.92);
+        border: 1px solid rgba(212, 175, 55, 0.22);
+        border-radius: 14px;
+        padding: 16px 20px;
+      }
+
+      .hero-status-text {
+        font-size: 13px;
+        color: #b7c2ba;
+      }
+
+      .hero-status-text.success {
+        color: #82e0aa;
+      }
+
+      .hero-status-text.error {
+        color: #f1948a;
+      }
+
+      .hero-primary-save {
+        background: linear-gradient(135deg, #d4af37, #b89122);
+        color: #0b1912;
+        border: none;
+        border-radius: 10px;
+        padding: 12px 26px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.15s ease, opacity 0.2s ease;
+      }
+
+      .hero-primary-save:hover {
+        transform: translateY(-1px);
+      }
+
+      .hero-primary-save:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      @media (max-width: 900px) {
+        .hero-admin-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .hero-save-bar {
+          flex-direction: column;
+          align-items: stretch;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      if (
+        localStorage.getItem("adminLoggedIn") !== "true" ||
+        !localStorage.getItem("adminToken")
+      ) {
+        window.location.href = "/admin-pages/admin-login.html";
+      }
+    </script>
+
+    <div class="banners-admin-page">
+      <div class="banners-header">
+        <div>
+          <span class="banners-eyebrow">Storefront Management</span>
+          <h1>Manage Hero Section</h1>
+          <p class="banners-subtitle">
+            Control the homepage Hero Left video and Hero Right image or editorial
+            content.
+          </p>
+        </div>
+        <div class="banners-header-actions">
+          <a href="/admin-pages/dashboard.html" class="banners-back-btn"
+            >← Back to Dashboard</a
+          >
+        </div>
+      </div>
+
+      <form id="heroForm">
+        <div class="hero-admin-grid">
+          <!-- HERO LEFT: VIDEO -->
+          <section class="banner-form-card">
+            <h2>Hero Left — Video</h2>
+            <p
+              style="
+                color: #9ba89f;
+                font-size: 13px;
+                margin-top: -6px;
+                margin-bottom: 14px;
+              "
+            >
+              Appears on the left side of the homepage hero (MP4, WEBM, or MOV).
+            </p>
+
+            <div class="hero-preview-box" id="leftVideoPreviewBox">
+              <video
+                id="leftVideoPreview"
+                autoplay
+                muted
+                loop
+                playsinline
+                controls
+              ></video>
+            </div>
+
+            <div class="hero-upload-row">
+              <input
+                type="file"
+                id="leftVideoFile"
+                accept="video/mp4,video/webm,video/quicktime"
+                class="hidden"
+              />
+              <button
+                type="button"
+                class="hero-upload-btn"
+                id="uploadLeftVideoBtn"
+              >
+                Upload Video
+              </button>
+              <button
+                type="button"
+                class="hero-reset-btn"
+                id="resetLeftVideoBtn"
+              >
+                Reset Default Video
+              </button>
+              <span
+                id="leftVideoUploadStatus"
+                style="font-size: 12px; color: #b7c2ba"
+              ></span>
+            </div>
+
+            <div class="form-field">
+              <label for="leftVideoUrl">Video URL</label>
+              <input
+                type="text"
+                id="leftVideoUrl"
+                placeholder="/images/video/hero-video1.mp4 or https://..."
+                required
+              />
+            </div>
+          </section>
+
+          <!-- HERO RIGHT: IMAGE OR TEXT CONTENT -->
+          <section class="banner-form-card">
+            <h2>Hero Right — Image / Content</h2>
+            <p
+              style="
+                color: #9ba89f;
+                font-size: 13px;
+                margin-top: -6px;
+                margin-bottom: 14px;
+              "
+            >
+              Upload a full-bleed promotional image or display the Bella 7 text
+              block.
+            </p>
+
+            <div class="hero-mode-tabs">
+              <button
+                type="button"
+                class="hero-mode-tab"
+                data-mode="image"
+                id="modeImageBtn"
+              >
+                Image Mode
+              </button>
+              <button
+                type="button"
+                class="hero-mode-tab active"
+                data-mode="text"
+                id="modeTextBtn"
+              >
+                Text Content Mode
+              </button>
+            </div>
+
+            <!-- IMAGE MODE FIELDS -->
+            <div id="rightImageFields" class="hidden">
+              <div class="hero-preview-box" id="rightImagePreviewBox">
+                <img
+                  id="rightImagePreview"
+                  alt="Hero Right Preview"
+                  class="hidden"
+                />
+                <div
+                  class="hero-preview-placeholder"
+                  id="rightImagePlaceholder"
+                >
+                  Upload or paste an image URL to preview Hero Right
+                </div>
+              </div>
+
+              <div class="hero-upload-row">
+                <input
+                  type="file"
+                  id="rightImageFile"
+                  accept="image/jpeg,image/png,image/webp,image/avif"
+                  class="hidden"
+                />
+                <button
+                  type="button"
+                  class="hero-upload-btn"
+                  id="uploadRightImageBtn"
+                >
+                  Upload Image
+                </button>
+                <span
+                  id="rightImageUploadStatus"
+                  style="font-size: 12px; color: #b7c2ba"
+                ></span>
+              </div>
+
+              <div class="form-field">
+                <label for="rightImageUrl">Image URL</label>
+                <input
+                  type="text"
+                  id="rightImageUrl"
+                  placeholder="https://res.cloudinary.com/... or /images/..."
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="rightImageLink">Optional Click Link</label>
+                <input
+                  type="text"
+                  id="rightImageLink"
+                  placeholder="/shop.html or /category.html?cat=rings"
+                />
+              </div>
+            </div>
+
+            <!-- TEXT MODE FIELDS -->
+            <div id="rightTextFields">
+              <div class="form-field">
+                <label for="rightHeading">Hero Heading</label>
+                <input
+                  type="text"
+                  id="rightHeading"
+                  placeholder="Timeless Elegance"
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="rightSubtitle">Hero Subtitle</label>
+                <input
+                  type="text"
+                  id="rightSubtitle"
+                  placeholder="Discover Jewellery that Defines You"
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="rightButtonText">Button Text</label>
+                <input
+                  type="text"
+                  id="rightButtonText"
+                  placeholder="Shop Now"
+                />
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="hero-save-bar">
+          <div class="hero-status-text" id="heroSaveStatus">
+            Changes update the live homepage Hero section immediately after
+            saving.
+          </div>
+          <button type="submit" class="hero-primary-save" id="saveHeroBtn">
+            Save Hero Settings
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <script>
+      const DEFAULT_HERO_VIDEO = "/images/video/hero-video1.mp4";
+      let currentRightMode = "text";
+
+      function getAdminToken() {
+        return localStorage.getItem("adminToken") || "";
+      }
+
+      function handleAuthFailure() {
+        localStorage.removeItem("adminLoggedIn");
+        localStorage.removeItem("adminToken");
+        window.location.href = "/admin-pages/admin-login.html";
+      }
+
+      function setStatus(text, type) {
+        const el = document.getElementById("heroSaveStatus");
+        el.textContent = text;
+        el.className = "hero-status-text" + (type ? " " + type : "");
+      }
+
+      function updateLeftVideoPreview(url) {
+        const video = document.getElementById("leftVideoPreview");
+        const cleanUrl = (url || "").trim() || DEFAULT_HERO_VIDEO;
+        if (video.getAttribute("data-src") !== cleanUrl) {
+          video.setAttribute("data-src", cleanUrl);
+          video.src = cleanUrl;
+          video.load();
+          video.play().catch(() => {});
+        }
+      }
+
+      function updateRightImagePreview(url) {
+        const img = document.getElementById("rightImagePreview");
+        const placeholder = document.getElementById("rightImagePlaceholder");
+        const cleanUrl = (url || "").trim();
+        if (cleanUrl) {
+          img.src = cleanUrl;
+          img.classList.remove("hidden");
+          placeholder.classList.add("hidden");
+        } else {
+          img.removeAttribute("src");
+          img.classList.add("hidden");
+          placeholder.classList.remove("hidden");
+        }
+      }
+
+      function setRightMode(mode) {
+        currentRightMode = mode === "image" ? "image" : "text";
+        const imageBtn = document.getElementById("modeImageBtn");
+        const textBtn = document.getElementById("modeTextBtn");
+        const imageFields = document.getElementById("rightImageFields");
+        const textFields = document.getElementById("rightTextFields");
+
+        if (currentRightMode === "image") {
+          imageBtn.classList.add("active");
+          textBtn.classList.remove("active");
+          imageFields.classList.remove("hidden");
+          textFields.classList.add("hidden");
+        } else {
+          textBtn.classList.add("active");
+          imageBtn.classList.remove("active");
+          textFields.classList.remove("hidden");
+          imageFields.classList.add("hidden");
+        }
+      }
+
+      async function loadHeroConfig() {
+        try {
+          const res = await fetch("/api/hero");
+          const data = await res.json();
+          if (!res.ok || !data.success || !data.hero) {
+            throw new Error(data.message || "Failed to load hero config");
+          }
+
+          const hero = data.hero;
+          document.getElementById("leftVideoUrl").value =
+            hero.leftVideoUrl || DEFAULT_HERO_VIDEO;
+          updateLeftVideoPreview(hero.leftVideoUrl || DEFAULT_HERO_VIDEO);
+
+          document.getElementById("rightImageUrl").value =
+            hero.rightImageUrl || "";
+          document.getElementById("rightImageLink").value =
+            hero.rightImageLink || "";
+          updateRightImagePreview(hero.rightImageUrl || "");
+
+          document.getElementById("rightHeading").value =
+            hero.rightHeading || "Timeless Elegance";
+          document.getElementById("rightSubtitle").value =
+            hero.rightSubtitle || "Discover Jewellery that Defines You";
+          document.getElementById("rightButtonText").value =
+            hero.rightButtonText || "Shop Now";
+
+          setRightMode(hero.rightMode === "image" ? "image" : "text");
+        } catch (err) {
+          console.error("Load hero error:", err);
+          updateLeftVideoPreview(DEFAULT_HERO_VIDEO);
+          setStatus("Could not load existing hero config. Showing defaults.", "error");
+        }
+      }
+
+      document
+        .getElementById("modeImageBtn")
+        .addEventListener("click", () => setRightMode("image"));
+      document
+        .getElementById("modeTextBtn")
+        .addEventListener("click", () => setRightMode("text"));
+
+      document.getElementById("leftVideoUrl").addEventListener("input", (e) => {
+        updateLeftVideoPreview(e.target.value);
+      });
+
+      document.getElementById("rightImageUrl").addEventListener("input", (e) => {
+        updateRightImagePreview(e.target.value);
+      });
+
+      document
+        .getElementById("resetLeftVideoBtn")
+        .addEventListener("click", () => {
+          document.getElementById("leftVideoUrl").value = DEFAULT_HERO_VIDEO;
+          updateLeftVideoPreview(DEFAULT_HERO_VIDEO);
+          document.getElementById("leftVideoUploadStatus").textContent =
+            "Reset to default video. Click Save Hero Settings to apply.";
+        });
+
+      document
+        .getElementById("uploadLeftVideoBtn")
+        .addEventListener("click", () => {
+          document.getElementById("leftVideoFile").click();
+        });
+
+      document
+        .getElementById("leftVideoFile")
+        .addEventListener("change", async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+
+          const statusEl = document.getElementById("leftVideoUploadStatus");
+          statusEl.textContent = "Uploading video...";
+
+          try {
+            const formData = new FormData();
+            formData.append("video", file);
+
+            const res = await fetch("/api/hero/upload-video", {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${getAdminToken()}`,
+              },
+              body: formData,
+            });
+
+            if (res.status === 401 || res.status === 403) {
+              handleAuthFailure();
+              return;
+            }
+
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+              throw new Error(data.message || "Video upload failed");
+            }
+
+            document.getElementById("leftVideoUrl").value = data.url;
+            updateLeftVideoPreview(data.url);
+            statusEl.textContent = "Video uploaded! Remember to Save.";
+          } catch (err) {
+            console.error("Video upload error:", err);
+            statusEl.textContent = err.message || "Video upload failed.";
+          } finally {
+            e.target.value = "";
+          }
+        });
+
+      document
+        .getElementById("uploadRightImageBtn")
+        .addEventListener("click", () => {
+          document.getElementById("rightImageFile").click();
+        });
+
+      document
+        .getElementById("rightImageFile")
+        .addEventListener("change", async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+
+          const statusEl = document.getElementById("rightImageUploadStatus");
+          statusEl.textContent = "Uploading image...";
+
+          try {
+            const formData = new FormData();
+            formData.append("image", file);
+
+            const res = await fetch("/api/hero/upload-image", {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${getAdminToken()}`,
+              },
+              body: formData,
+            });
+
+            if (res.status === 401 || res.status === 403) {
+              handleAuthFailure();
+              return;
+            }
+
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+              throw new Error(data.message || "Image upload failed");
+            }
+
+            document.getElementById("rightImageUrl").value = data.url;
+            updateRightImagePreview(data.url);
+            setRightMode("image");
+            statusEl.textContent = "Image uploaded! Remember to Save.";
+          } catch (err) {
+            console.error("Image upload error:", err);
+            statusEl.textContent = err.message || "Image upload failed.";
+          } finally {
+            e.target.value = "";
+          }
+        });
+
+      document
+        .getElementById("heroForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const leftVideoUrl = document
+            .getElementById("leftVideoUrl")
+            .value.trim();
+          const rightImageUrl = document
+            .getElementById("rightImageUrl")
+            .value.trim();
+
+          if (!leftVideoUrl) {
+            setStatus("Hero Left video URL is required.", "error");
+            return;
+          }
+
+          if (currentRightMode === "image" && !rightImageUrl) {
+            setStatus(
+              "Please upload or enter an Image URL for Hero Right Image Mode.",
+              "error"
+            );
+            return;
+          }
+
+          const saveBtn = document.getElementById("saveHeroBtn");
+          saveBtn.disabled = true;
+          setStatus("Saving hero settings...", "");
+
+          try {
+            const payload = {
+              leftVideoUrl,
+              rightMode: currentRightMode,
+              rightImageUrl,
+              rightImageLink: document
+                .getElementById("rightImageLink")
+                .value.trim(),
+              rightHeading:
+                document.getElementById("rightHeading").value.trim() ||
+                "Timeless Elegance",
+              rightSubtitle:
+                document.getElementById("rightSubtitle").value.trim() ||
+                "Discover Jewellery that Defines You",
+              rightButtonText:
+                document.getElementById("rightButtonText").value.trim() ||
+                "Shop Now",
+            };
+
+            const res = await fetch("/api/hero", {
+              method: "PUT",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${getAdminToken()}`,
+              },
+              body: JSON.stringify(payload),
+            });
+
+            if (res.status === 401 || res.status === 403) {
+              handleAuthFailure();
+              return;
+            }
+
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+              throw new Error(data.message || "Failed to save hero settings");
+            }
+
+            setStatus("Hero section updated successfully!", "success");
+          } catch (err) {
+            console.error("Save hero error:", err);
+            setStatus(err.message || "Failed to save hero settings.", "error");
+          } finally {
+            saveBtn.disabled = false;
+          }
+        });
+
+      loadHeroConfig();
+    </script>
+  </body>
+</html>
+

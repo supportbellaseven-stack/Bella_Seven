@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage FAQs | Bella Seven Admin</title>
+
+    <script>
+      if (
+        localStorage.getItem("adminLoggedIn") !== "true" ||
+        !localStorage.getItem("adminToken")
+      ) {
+        window.location.href = "/admin-pages/admin-login.html";
+      }
+    </script>
+
+    <link rel="stylesheet" href="../css/admin-dashboard.css" />
+    <link rel="stylesheet" href="../css/admin-faqs.css" />
+  </head>
+
+  <body>
+    <main class="faqs-admin-page">
+      <header class="faqs-header">
+        <div>
+          <p class="faqs-eyebrow">BELLA SEVEN ADMIN</p>
+          <h1>Manage FAQs</h1>
+          <p>
+            Add, edit, reorder, or hide Frequently Asked Questions shown on the
+            FAQ page.
+          </p>
+        </div>
+
+        <a href="/admin-pages/dashboard.html" class="faqs-back-btn">
+          ← Back to Dashboard
+        </a>
+      </header>
+
+      <div class="faqs-layout">
+        <!-- CREATE / EDIT FORM -->
+        <section class="faq-form-card">
+          <h3 id="formTitle">Add FAQ</h3>
+
+          <form id="faqForm">
+            <input type="hidden" id="editingFaqId" />
+
+            <div class="form-field">
+              <label for="faqQuestion">Question</label>
+              <input
+                type="text"
+                id="faqQuestion"
+                placeholder="e.g. Do you offer Cash on Delivery?"
+                required
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="faqAnswer">Answer</label>
+              <textarea
+                id="faqAnswer"
+                rows="4"
+                placeholder="Write a clear answer for customers..."
+                required
+              ></textarea>
+            </div>
+
+            <div class="form-field">
+              <label for="displayOrder">Display Order</label>
+              <input
+                type="number"
+                id="displayOrder"
+                placeholder="1, 2, 3..."
+                min="0"
+              />
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="faqActive" checked />
+              <span>Show on FAQ Page</span>
+            </label>
+
+            <div class="form-actions">
+              <button type="submit" id="submitBtn" class="btn-gold">
+                Add FAQ
+              </button>
+              <button
+                type="button"
+                id="cancelEditBtn"
+                class="btn-outline"
+                style="display: none"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- EXISTING FAQS LIST -->
+        <section class="faq-list-card">
+          <h3>FAQs (<span id="faqCount">0</span>)</h3>
+          <div id="faqsList" class="faqs-admin-list"></div>
+        </section>
+      </div>
+    </main>
+
+    <div id="toast"></div>
+
+    <script>
+      const token = localStorage.getItem("adminToken");
+      const form = document.getElementById("faqForm");
+      const formTitle = document.getElementById("formTitle");
+      const editingFaqId = document.getElementById("editingFaqId");
+      const faqQuestionInput = document.getElementById("faqQuestion");
+      const faqAnswerInput = document.getElementById("faqAnswer");
+      const displayOrderInput = document.getElementById("displayOrder");
+      const faqActiveInput = document.getElementById("faqActive");
+      const submitBtn = document.getElementById("submitBtn");
+      const cancelEditBtn = document.getElementById("cancelEditBtn");
+      const faqsList = document.getElementById("faqsList");
+      const faqCount = document.getElementById("faqCount");
+
+      let allFaqs = [];
+
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 3000);
+      }
+
+      function handleUnauthorized(status) {
+        if (status === 401 || status === 403) {
+          localStorage.removeItem("adminToken");
+          localStorage.removeItem("adminLoggedIn");
+          window.location.href = "/admin-pages/admin-login.html";
+          return true;
+        }
+        return false;
+      }
+
+      function resetForm() {
+        editingFaqId.value = "";
+        form.reset();
+        faqActiveInput.checked = true;
+        formTitle.textContent = "Add FAQ";
+        submitBtn.textContent = "Add FAQ";
+        cancelEditBtn.style.display = "none";
+      }
+
+      cancelEditBtn.addEventListener("click", resetForm);
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const id = editingFaqId.value.trim();
+        const question = faqQuestionInput.value.trim();
+        const answer = faqAnswerInput.value.trim();
+
+        if (!question || !answer) {
+          showToast("Both question and answer are required.");
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = id ? "Updating..." : "Adding...";
+
+        try {
+          const orderVal = displayOrderInput.value.trim();
+          const res = await fetch(id ? `/api/faqs/${id}` : "/api/faqs", {
+            method: id ? "PUT" : "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              question,
+              answer,
+              displayOrder: orderVal === "" ? undefined : Number(orderVal),
+              active: faqActiveInput.checked,
+            }),
+          });
+
+          if (handleUnauthorized(res.status)) return;
+
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.message || "Failed to save FAQ");
+          }
+
+          showToast(data.message || "FAQ saved!");
+          resetForm();
+          await loadFaqs();
+        } catch (err) {
+          console.error("Save FAQ error:", err);
+          showToast(err.message || "Could not save FAQ.");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = editingFaqId.value ? "Update FAQ" : "Add FAQ";
+        }
+      });
+
+      function startEdit(faq) {
+        editingFaqId.value = faq._id;
+        faqQuestionInput.value = faq.question || "";
+        faqAnswerInput.value = faq.answer || "";
+        displayOrderInput.value = faq.displayOrder ?? 0;
+        faqActiveInput.checked = faq.active !== false;
+        formTitle.textContent = "Edit FAQ";
+        submitBtn.textContent = "Update FAQ";
+        cancelEditBtn.style.display = "inline-block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      async function deleteFaq(faq) {
+        if (!confirm(`Delete FAQ "${faq.question}"?`)) return;
+
+        try {
+          const res = await fetch(`/api/faqs/${faq._id}`, {
+            method: "DELETE",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+
+          if (handleUnauthorized(res.status)) return;
+
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.message || "Delete failed");
+          }
+
+          if (editingFaqId.value === faq._id) {
+            resetForm();
+          }
+
+          showToast("FAQ deleted.");
+          await loadFaqs();
+        } catch (err) {
+          console.error("Delete FAQ error:", err);
+          showToast(err.message || "Could not delete FAQ.");
+        }
+      }
+
+      function renderFaqs() {
+        faqsList.replaceChildren();
+        faqCount.textContent = allFaqs.length;
+
+        if (allFaqs.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "empty-state";
+          empty.textContent = "No FAQs yet. Add your first question!";
+          faqsList.appendChild(empty);
+          return;
+        }
+
+        allFaqs.forEach((faq) => {
+          const card = document.createElement("div");
+          card.className = `faq-admin-item${faq.active === false ? " is-hidden" : ""}`;
+
+          const q = document.createElement("h4");
+          q.className = "faq-admin-q";
+          q.textContent = faq.question;
+
+          const a = document.createElement("p");
+          a.className = "faq-admin-a";
+          a.textContent = faq.answer;
+
+          const footer = document.createElement("div");
+          footer.className = "faq-admin-footer";
+
+          const meta = document.createElement("div");
+          meta.className = "faq-admin-meta";
+
+          const orderSpan = document.createElement("span");
+          orderSpan.textContent = `Order: ${faq.displayOrder ?? 0}`;
+
+          const badge = document.createElement("span");
+          badge.className = `faq-badge ${faq.active === false ? "hidden" : "active"}`;
+          badge.textContent = faq.active === false ? "Hidden" : "Active";
+
+          meta.append(orderSpan, badge);
+
+          const actions = document.createElement("div");
+          actions.className = "faq-admin-actions";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "btn-edit";
+          editBtn.textContent = "Edit";
+          editBtn.addEventListener("click", () => startEdit(faq));
+
+          const deleteBtn = document.createElement("button");
+          deleteBtn.type = "button";
+          deleteBtn.className = "btn-delete";
+          deleteBtn.textContent = "Delete";
+          deleteBtn.addEventListener("click", () => deleteFaq(faq));
+
+          actions.append(editBtn, deleteBtn);
+          footer.append(meta, actions);
+          card.append(q, a, footer);
+          faqsList.appendChild(card);
+        });
+      }
+
+      async function loadFaqs() {
+        try {
+          const res = await fetch("/api/faqs/admin/all", {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+
+          if (handleUnauthorized(res.status)) return;
+
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.message || "Failed to load FAQs");
+          }
+
+          allFaqs = data.faqs || [];
+          renderFaqs();
+        } catch (err) {
+          console.error("Load FAQs error:", err);
+          showToast("Failed to load FAQs.");
+        }
+      }
+
+      loadFaqs();
+    </script>
+  </body>
+</html>
+

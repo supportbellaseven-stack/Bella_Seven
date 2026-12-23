@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage Reviews — Bella Seven Admin</title>
+    <link rel="stylesheet" href="/css/admin-reviews.css" />
+  </head>
+  <body>
+    <script>
+      if (
+        localStorage.getItem("adminLoggedIn") !== "true" ||
+        !localStorage.getItem("adminToken")
+      ) {
+        window.location.href = "admin-login.html";
+      }
+    </script>
+
+    <header class="topbar">
+      <div>
+        <h1>Customer &amp; Curated Reviews</h1>
+        <p>Add custom reviews, moderate customer feedback, and control review visibility.</p>
+      </div>
+      <button class="back-btn" onclick="window.location.href='dashboard.html'">
+        ← Back to Dashboard
+      </button>
+    </header>
+
+    <main class="layout">
+      <!-- Add / Edit Review Form -->
+      <section class="panel">
+        <h2 id="formHeading">Add New Review</h2>
+
+        <form id="reviewForm">
+          <input type="hidden" id="editingReviewId" />
+
+          <div class="form-group">
+            <label for="productSelect">Product</label>
+            <select id="productSelect" required>
+              <option value="">Loading products...</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="reviewerName">Reviewer Name</label>
+            <input
+              type="text"
+              id="reviewerName"
+              placeholder="e.g. Kareena Mehta"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="ratingSelect">Rating (Stars)</label>
+            <select id="ratingSelect" required>
+              <option value="5">★★★★★ (5 Stars)</option>
+              <option value="4">★★★★☆ (4 Stars)</option>
+              <option value="3">★★★☆☆ (3 Stars)</option>
+              <option value="2">★★☆☆☆ (2 Stars)</option>
+              <option value="1">★☆☆☆☆ (1 Star)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="reviewTitle">Review Headline (Optional)</label>
+            <input
+              type="text"
+              id="reviewTitle"
+              placeholder="e.g. Feels no less than fine jewellery!"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="reviewComment">Review Comment</label>
+            <textarea
+              id="reviewComment"
+              placeholder="Write detailed review feedback..."
+              required
+            ></textarea>
+          </div>
+
+          <div class="checkbox-row">
+            <label>
+              <input type="checkbox" id="verifiedPurchase" checked />
+              Verified Buyer Badge
+            </label>
+            <label>
+              <input type="checkbox" id="approvedReview" checked />
+              Approved (Show on Store)
+            </label>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="primary-btn" id="submitBtn">
+              Publish Review
+            </button>
+            <button
+              type="button"
+              class="secondary-btn"
+              id="cancelEditBtn"
+              style="display: none"
+              onclick="resetForm()"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Existing Reviews List -->
+      <section class="panel">
+        <div class="filter-bar">
+          <h2 id="listHeading" style="margin: 0">All Reviews (0)</h2>
+          <div class="filter-controls">
+            <select id="filterProduct" onchange="loadReviews()">
+              <option value="">All Products</option>
+            </select>
+            <select id="filterSource" onchange="renderReviews()">
+              <option value="all">All Sources</option>
+              <option value="customer">Customer Only</option>
+              <option value="admin">Admin Curated</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="reviewsContainer" class="review-list">
+          <div class="empty-state">Loading reviews...</div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast"></div>
+
+    <script>
+      const token = localStorage.getItem("adminToken");
+      let allReviews = [];
+      let allProducts = [];
+
+      function showToast(msg) {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 3200);
+      }
+
+      function authHeaders(json = false) {
+        const headers = { Authorization: `Bearer ${token}` };
+        if (json) headers["Content-Type"] = "application/json";
+        return headers;
+      }
+
+      function renderStars(rating) {
+        const count = Math.min(5, Math.max(1, Number(rating) || 5));
+        return "★".repeat(count) + "☆".repeat(5 - count);
+      }
+
+      async function loadProducts() {
+        try {
+          const res = await fetch("/api/products");
+          const products = await res.json();
+          allProducts = Array.isArray(products) ? products : [];
+
+          const select = document.getElementById("productSelect");
+          const filter = document.getElementById("filterProduct");
+
+          select.replaceChildren();
+          const defaultOpt = document.createElement("option");
+          defaultOpt.value = "";
+          defaultOpt.textContent =
+            allProducts.length > 0 ? "Select a product..." : "No products available";
+          select.appendChild(defaultOpt);
+
+          filter.replaceChildren();
+          const allOpt = document.createElement("option");
+          allOpt.value = "";
+          allOpt.textContent = "All Products";
+          filter.appendChild(allOpt);
+
+          allProducts.forEach((p) => {
+            const o1 = document.createElement("option");
+            o1.value = p._id;
+            o1.textContent = p.name;
+            select.appendChild(o1);
+
+            const o2 = document.createElement("option");
+            o2.value = p._id;
+            o2.textContent = p.name;
+            filter.appendChild(o2);
+          });
+        } catch (err) {
+          console.error("Load products error:", err);
+          showToast("Failed to load products");
+        }
+      }
+
+      async function loadReviews() {
+        const productId = document.getElementById("filterProduct").value;
+        const url = productId
+          ? `/api/reviews/admin/all?productId=${encodeURIComponent(productId)}`
+          : "/api/reviews/admin/all";
+
+        try {
+          const res = await fetch(url, { headers: authHeaders() });
+          if (res.status === 401 || res.status === 403) {
+            window.location.href = "admin-login.html";
+            return;
+          }
+          const data = await res.json();
+          allReviews = Array.isArray(data.reviews) ? data.reviews : [];
+          renderReviews();
+        } catch (err) {
+          console.error("Load reviews error:", err);
+          showToast("Failed to load reviews");
+        }
+      }
+
+      function renderReviews() {
+        const sourceFilter = document.getElementById("filterSource").value;
+        const filtered = allReviews.filter((r) =>
+          sourceFilter === "all" ? true : r.source === sourceFilter,
+        );
+
+        document.getElementById("listHeading").textContent =
+          `All Reviews (${filtered.length})`;
+
+        const container = document.getElementById("reviewsContainer");
+        container.replaceChildren();
+
+        if (filtered.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "No reviews match your current filter.";
+          container.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach((rev) => {
+          const card = document.createElement("article");
+          card.className = "review-card";
+
+          const prod =
+            rev.productId && typeof rev.productId === "object"
+              ? rev.productId
+              : { _id: rev.productId, name: "Product", images: [] };
+
+          const prodImg =
+            Array.isArray(prod.images) && prod.images[0]
+              ? prod.images[0]
+              : "/images/logo.png";
+
+          const head = document.createElement("div");
+          head.className = "review-head";
+
+          const prodWrap = document.createElement("div");
+          prodWrap.className = "review-product";
+
+          const img = document.createElement("img");
+          img.src = prodImg;
+          img.alt = prod.name || "Product";
+
+          const prodInfo = document.createElement("div");
+          const prodTitle = document.createElement("div");
+          prodTitle.className = "review-product-title";
+          prodTitle.textContent = prod.name || "Unknown Product";
+
+          const meta = document.createElement("div");
+          meta.className = "review-meta";
+          const dateStr = rev.createdAt
+            ? new Date(rev.createdAt).toLocaleDateString("en-IN", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              })
+            : "";
+          meta.textContent = `By ${rev.reviewerName}${dateStr ? " • " + dateStr : ""}`;
+
+          prodInfo.append(prodTitle, meta);
+          prodWrap.append(img, prodInfo);
+
+          const badges = document.createElement("div");
+          badges.className = "badges";
+
+          const statusBadge = document.createElement("span");
+          statusBadge.className = `badge ${rev.approved ? "badge-approved" : "badge-hidden"}`;
+          statusBadge.textContent = rev.approved ? "Approved" : "Hidden";
+          badges.appendChild(statusBadge);
+
+          if (rev.verifiedPurchase) {
+            const verBadge = document.createElement("span");
+            verBadge.className = "badge badge-verified";
+            verBadge.textContent = "Verified Buyer";
+            badges.appendChild(verBadge);
+          }
+
+          const srcBadge = document.createElement("span");
+          srcBadge.className = "badge badge-source";
+          srcBadge.textContent = rev.source === "admin" ? "Admin Added" : "Customer";
+          badges.appendChild(srcBadge);
+
+          head.append(prodWrap, badges);
+
+          const stars = document.createElement("div");
+          stars.className = "stars";
+          stars.textContent = renderStars(rev.rating);
+
+          const commentEl = document.createElement("p");
+          commentEl.className = "review-comment";
+          commentEl.textContent = rev.comment || "";
+
+          const actions = document.createElement("div");
+          actions.className = "review-actions";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "action-btn";
+          editBtn.textContent = "Edit";
+          editBtn.onclick = () => startEdit(rev);
+
+          const toggleBtn = document.createElement("button");
+          toggleBtn.type = "button";
+          toggleBtn.className = "action-btn";
+          toggleBtn.textContent = rev.approved ? "Hide Review" : "Approve Review";
+          toggleBtn.onclick = () => toggleApproval(rev);
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "action-btn danger";
+          delBtn.textContent = "Delete";
+          delBtn.onclick = () => deleteReview(rev._id);
+
+          actions.append(editBtn, toggleBtn, delBtn);
+
+          card.append(head, stars);
+          if (rev.title) {
+            const titleEl = document.createElement("div");
+            titleEl.className = "review-title";
+            titleEl.textContent = rev.title;
+            card.appendChild(titleEl);
+          }
+          card.append(commentEl, actions);
+
+          container.appendChild(card);
+        });
+      }
+
+      function startEdit(rev) {
+        const prodId =
+          rev.productId && typeof rev.productId === "object"
+            ? rev.productId._id
+            : rev.productId;
+
+        document.getElementById("editingReviewId").value = rev._id;
+        document.getElementById("productSelect").value = prodId || "";
+        document.getElementById("productSelect").disabled = true;
+        document.getElementById("reviewerName").value = rev.reviewerName || "";
+        document.getElementById("ratingSelect").value = String(rev.rating || 5);
+        document.getElementById("reviewTitle").value = rev.title || "";
+        document.getElementById("reviewComment").value = rev.comment || "";
+        document.getElementById("verifiedPurchase").checked = Boolean(
+          rev.verifiedPurchase,
+        );
+        document.getElementById("approvedReview").checked = Boolean(rev.approved);
+
+        document.getElementById("formHeading").textContent = "Edit Review";
+        document.getElementById("submitBtn").textContent = "Update Review";
+        document.getElementById("cancelEditBtn").style.display = "inline-block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function resetForm() {
+        document.getElementById("reviewForm").reset();
+        document.getElementById("editingReviewId").value = "";
+        document.getElementById("productSelect").disabled = false;
+        document.getElementById("verifiedPurchase").checked = true;
+        document.getElementById("approvedReview").checked = true;
+        document.getElementById("formHeading").textContent = "Add New Review";
+        document.getElementById("submitBtn").textContent = "Publish Review";
+        document.getElementById("cancelEditBtn").style.display = "none";
+      }
+
+      async function toggleApproval(rev) {
+        try {
+          const res = await fetch(`/api/reviews/admin/${rev._id}`, {
+            method: "PUT",
+            headers: authHeaders(true),
+            body: JSON.stringify({ approved: !rev.approved }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || "Update failed");
+          showToast(rev.approved ? "Review hidden" : "Review approved");
+          await loadReviews();
+        } catch (err) {
+          showToast(err.message || "Unable to update review");
+        }
+      }
+
+      async function deleteReview(id) {
+        if (!confirm("Delete this review permanently?")) return;
+        try {
+          const res = await fetch(`/api/reviews/admin/${id}`, {
+            method: "DELETE",
+            headers: authHeaders(),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || "Delete failed");
+          showToast("Review deleted");
+          await loadReviews();
+        } catch (err) {
+          showToast(err.message || "Unable to delete review");
+        }
+      }
+
+      document
+        .getElementById("reviewForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const editingId = document.getElementById("editingReviewId").value;
+          const payload = {
+            productId: document.getElementById("productSelect").value,
+            reviewerName: document.getElementById("reviewerName").value.trim(),
+            rating: Number(document.getElementById("ratingSelect").value),
+            title: document.getElementById("reviewTitle").value.trim(),
+            comment: document.getElementById("reviewComment").value.trim(),
+            verifiedPurchase: document.getElementById("verifiedPurchase").checked,
+            approved: document.getElementById("approvedReview").checked,
+          };
+
+          const url = editingId
+            ? `/api/reviews/admin/${editingId}`
+            : "/api/reviews/admin/add";
+          const method = editingId ? "PUT" : "POST";
+
+          try {
+            const res = await fetch(url, {
+              method,
+              headers: authHeaders(true),
+              body: JSON.stringify(payload),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || "Save failed");
+
+            showToast(
+              data.message ||
+                (editingId ? "Review updated!" : "Review published!"),
+            );
+            resetForm();
+            await loadReviews();
+          } catch (err) {
+            showToast(err.message || "Unable to save review");
+          }
+        });
+
+      Promise.all([loadProducts(), loadReviews()]);
+    </script>
+  </body>
+</html>
+

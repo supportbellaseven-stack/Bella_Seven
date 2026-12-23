@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shopping Bag — Bella Seven</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/css/global.css" />
+    <link rel="stylesheet" href="/css/navbar.css?v=20261223b" />
+    <link rel="stylesheet" href="/css/home.css?v=20261223b" />
+    <link rel="stylesheet" href="css/cart.css?v=20261223a" />
+    <link rel="stylesheet" href="css/product-card.css?v=20261204c" />
+    <link rel="stylesheet" href="css/our-collection-strip.css?v=20261204c" />
+  </head>
+
+  <body>
+    <script>
+      const user = JSON.parse(localStorage.getItem("user"));
+      if (!user) {
+        window.location.href = "pages/login.html";
+      }
+    </script>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <a href="/" class="logo" aria-label="Bella Seven Home">
+        <img
+          src="/images/logo/bella logo ( social media ).png"
+          alt="Bella Seven"
+          class="logo-img"
+        />
+      </a>
+
+      <div class="menu-toggle" onclick="toggleMenu(event)">☰</div>
+      <div id="overlay" onclick="closeMenu()"></div>
+
+      <div class="header-right-actions">
+        <div class="header-search-wrap" id="headerSearchWrap">
+          <div class="header-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input
+              type="text"
+              id="headerSearchInput"
+              placeholder="Search jewellery..."
+              autocomplete="off"
+            />
+            <button
+              type="button"
+              id="headerSearchClear"
+              class="header-search-clear"
+              aria-label="Clear search"
+            >
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            id="headerSearchToggle"
+            class="header-icon-btn"
+            aria-label="Search"
+            title="Search"
+          >
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
+
+          <div
+            class="header-search-dropdown"
+            id="headerSearchDropdown"
+          ></div>
+        </div>
+
+        <a
+          href="/"
+          class="header-icon-btn"
+          aria-label="Home"
+          title="Back to Home"
+        >
+          <i class="fa-solid fa-house"></i>
+        </a>
+
+        <a
+          href="/pages/profile.html"
+          id="headerProfileBtn"
+          class="header-profile-btn"
+          title="My Profile"
+        >
+          <i class="fa-regular fa-user"></i>
+        </a>
+      </div>
+
+      <!-- SIDEBAR -->
+      <div class="sidebar" id="sidebar">
+        <span class="close-btn" onclick="closeMenu()">
+          <i class="fa-solid fa-xmark"></i>
+        </span>
+
+        <div id="authArea"></div>
+        <hr class="sidebar-divider" />
+
+        <a href="/" data-page="home">
+          <i class="fa-solid fa-house"></i>
+          Home
+        </a>
+
+        <a href="/shop.html" data-page="shop">
+          <i class="fa-solid fa-store"></i>
+          Shop
+        </a>
+
+        <a href="/blogs.html" data-page="blogs">
+          <i class="fa-regular fa-newspaper"></i>
+          Blogs
+        </a>
+
+        <a href="/wishlist.html" data-page="wishlist">
+          <i class="fa-solid fa-heart"></i>
+          Wishlist
+          <span id="wishlistBadge" class="menu-badge">0</span>
+        </a>
+
+        <a href="/cart.html" data-page="cart" class="active">
+          <i class="fa-solid fa-cart-shopping"></i>
+          Cart
+          <span id="cartBadge" class="menu-badge">0</span>
+        </a>
+
+        <a href="/pages/my-orders.html" data-page="my orders">
+          <i class="fa-solid fa-box"></i>
+          My Orders
+        </a>
+
+        <a href="/pages/profile.html" data-page="my profile">
+          <i class="fa-solid fa-user"></i>
+          My Profile
+        </a>
+
+        <a href="/contact.html" data-page="contact us">
+          <i class="fa-solid fa-phone"></i>
+          Contact Us
+        </a>
+
+        <a href="/pages/about.html" data-page="about us">
+          <i class="fa-solid fa-circle-info"></i>
+          About Us
+        </a>
+
+        <hr class="sidebar-divider" />
+
+        <div id="authActionArea"></div>
+      </div>
+    </nav>
+
+    <!-- HOMEPAGE OFFER BAR -->
+    <div id="homepageOfferBar" class="homepage-offer-bar" style="display: none">
+      <div class="homepage-offer-track">
+        <div id="homepageOfferContent" class="homepage-offer-content"></div>
+        <div
+          id="homepageOfferContentClone"
+          class="homepage-offer-content"
+          aria-hidden="true"
+        ></div>
+      </div>
+    </div>
+
+    <main class="cart-page" id="cartMain">
+      <!-- Top Bar: Back + Breadcrumb -->
+      <div class="cart-top-row">
+        <button
+          type="button"
+          id="backToProductBtn"
+          class="cart-back-btn"
+          onclick="goBackToPreviousPage()"
+        >
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Back</span>
+        </button>
+
+        <nav class="cart-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span class="cart-bread-sep">/</span>
+          <span aria-current="page">Shopping Bag</span>
+        </nav>
+      </div>
+
+      <!-- Luxury Editorial Header -->
+      <header class="cart-hero">
+        <span class="cart-eyebrow">YOUR SELECTION</span>
+        <h1 class="cart-title">Shopping Bag</h1>
+        <div class="cart-divider" aria-hidden="true">
+          <span></span>
+          <i class="cart-diamond"></i>
+          <span></span>
+        </div>
+
+        <!-- Subtle 3-Step Checkout Progress -->
+        <ol class="cart-steps" aria-label="Checkout Progress">
+          <li class="cart-step is-active">
+            <span class="cart-step-num">1</span>
+            <span>Bag</span>
+          </li>
+          <li class="cart-step-line" aria-hidden="true"></li>
+          <li class="cart-step">
+            <span class="cart-step-num">2</span>
+            <span>Checkout</span>
+          </li>
+          <li class="cart-step-line" aria-hidden="true"></li>
+          <li class="cart-step">
+            <span class="cart-step-num">3</span>
+            <span>Confirm</span>
+          </li>
+        </ol>
+      </header>
+
+      <!-- Main 2-Column Layout -->
+      <section class="cart-layout" id="cartLayout">
+        <!-- Left: Bag Items -->
+        <div class="cart-items-col">
+          <div class="cart-list-header" id="cartListHeader" style="display: none">
+            <span id="cartItemCountLabel" class="cart-list-count">0 Items in your bag</span>
+            <a href="/shop.html" class="cart-continue-link">
+              Continue Shopping
+              <i class="fa-solid fa-arrow-right"></i>
+            </a>
+          </div>
+
+          <div id="cartItems" class="cart-items-list"></div>
+        </div>
+
+        <!-- Right: Sticky Order Summary -->
+        <aside class="cart-summary-col" id="cartSummaryAside" style="display: none">
+          <div class="cart-summary-card">
+            <h2 class="cart-summary-title">Order Summary</h2>
+
+            <div class="cart-summary-perk">
+              <i class="fa-solid fa-shield-halved"></i>
+              <span>Insured doorstep delivery across India</span>
+            </div>
+
+            <div class="cart-summary-rows">
+              <div class="cart-summary-row">
+                <span id="summarySubtotalLabel">Subtotal</span>
+                <span id="summarySubtotal">₹0</span>
+              </div>
+
+              <div
+                class="cart-summary-row is-saving"
+                id="summarySavingsRow"
+                style="display: none"
+              >
+                <span>You Save</span>
+                <span id="summarySavings">−₹0</span>
+              </div>
+
+              <div class="cart-summary-row">
+                <span>Shipping</span>
+                <span class="cart-free-tag">Calculated next</span>
+              </div>
+            </div>
+
+            <div class="cart-summary-divider"></div>
+
+            <div class="cart-summary-total-row">
+              <span>Total Amount</span>
+              <strong id="total">₹0</strong>
+            </div>
+            <p class="cart-tax-note">Inclusive of all applicable taxes</p>
+
+            <a href="checkout-page.html" class="cart-checkout-link">
+              <button type="button" id="checkoutBtn" class="cart-checkout-btn">
+                <i class="fa-solid fa-lock"></i>
+                <span>Proceed to Checkout</span>
+              </button>
+            </a>
+
+            <a href="/shop.html" class="cart-secondary-btn">
+              Explore More Pieces
+            </a>
+
+            <p class="cart-coupon-hint">
+              <i class="fa-solid fa-tag"></i>
+              Have a coupon code? Apply it on the next step.
+            </p>
+
+            <div class="cart-summary-trust">
+              <div>
+                <i class="fa-solid fa-gem"></i>
+                <span>Quality Assured</span>
+              </div>
+              <div>
+                <i class="fa-solid fa-rotate-left"></i>
+                <span>7-Day Returns</span>
+              </div>
+              <div>
+                <i class="fa-solid fa-truck-fast"></i>
+                <span>Safe Shipping</span>
+              </div>
+              <div>
+                <i class="fa-solid fa-lock"></i>
+                <span>100% Secure</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Recommended Collection Strip -->
+      <section id="ourCollectionSection"></section>
+    </main>
+
+    <!-- Custom Remove Confirmation Modal -->
+    <div
+      id="cartConfirmModal"
+      class="cart-modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cartConfirmTitle"
+      aria-hidden="true"
+    >
+      <div class="cart-modal-card">
+        <div class="cart-modal-icon">
+          <i class="fa-regular fa-trash-can"></i>
+        </div>
+        <h2 id="cartConfirmTitle">Remove this piece?</h2>
+        <p id="cartConfirmText">
+          This item will be removed from your shopping bag. You can also save it
+          to your wishlist for later.
+        </p>
+        <div class="cart-modal-actions">
+          <button
+            type="button"
+            class="cart-modal-cancel"
+            onclick="closeRemoveConfirm()"
+          >
+            Keep Item
+          </button>
+          <button
+            type="button"
+            class="cart-modal-confirm"
+            onclick="confirmRemoveItem()"
+          >
+            Remove
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="cartToast" class="cart-toast" role="status" aria-live="polite"></div>
+
+    <script src="js/back-navigation.js"></script>
+    <script src="js/cart.js?v=20261223a"></script>
+    <script src="/js/homepage-offer.js?v=20261223b"></script>
+    <script src="/js/header-actions.js?v=20261223b"></script>
+    <script src="/js/product-card.js?v=20261204c"></script>
+    <script src="/js/our-collection-strip.js?v=20261204c"></script>
+    <script src="/js/store-footer.js?v=20261203a"></script>
+  </body>
+</html>

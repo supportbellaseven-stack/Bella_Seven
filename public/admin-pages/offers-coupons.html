@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Offers & Coupons | Bella Seven Admin</title>
+
+  <link rel="stylesheet" href="../css/admin-dashboard.css" />
+  <link rel="stylesheet" href="../css/offers-coupons.css" />
+</head>
+
+<body>
+
+  <!-- ==========================================
+       ADMIN LOGIN GUARD
+  ========================================== -->
+
+  <script>
+    if (
+      localStorage.getItem("adminLoggedIn") !== "true" ||
+      !localStorage.getItem("adminToken")
+    ) {
+      window.location.href = "/admin-pages/admin-login.html";
+    }
+  </script>
+
+ 
+  <!-- ==========================================
+       OFFERS & COUPONS PAGE
+  ==========================================  -->
+
+  <main class="offers-page">
+
+    <!-- PAGE HEADER -->
+    <section class="offers-header">
+
+      <div class="offers-header-text">
+        <p class="offers-eyebrow">BELLA SEVEN ADMIN</p>
+
+        <h1>Offers & Coupons</h1>
+
+        <p>
+          Create and manage exclusive offers for your customers.
+        </p>
+      </div>
+
+      <div class="offers-header-actions">
+
+        <a
+          href="/admin-pages/dashboard.html"
+          class="offers-back-btn"
+        >
+          ← Dashboard
+        </a>
+
+        <button
+          type="button"
+          id="createCouponBtn"
+          class="create-coupon-btn"
+        >
+          + Create Coupon
+        </button>
+
+      </div>
+
+    </section>
+
+
+    <!-- ==========================================
+         COUPON SUMMARY
+    ========================================== -->
+
+    <section class="coupon-summary">
+
+      <div class="coupon-stat-card">
+        <span class="coupon-stat-label">
+          Total Coupons
+        </span>
+
+        <strong id="totalCoupons">
+          0
+        </strong>
+      </div>
+
+
+      <div class="coupon-stat-card">
+        <span class="coupon-stat-label">
+          Active Coupons
+        </span>
+
+        <strong id="activeCoupons">
+          0
+        </strong>
+      </div>
+
+
+      <div class="coupon-stat-card">
+        <span class="coupon-stat-label">
+          Inactive Coupons
+        </span>
+
+        <strong id="inactiveCoupons">
+          0
+        </strong>
+      </div>
+
+
+      <div class="coupon-stat-card">
+        <span class="coupon-stat-label">
+          Expired Coupons
+        </span>
+
+        <strong id="expiredCoupons">
+          0
+        </strong>
+      </div>
+
+    </section>
+
+
+    <!-- ==========================================
+         COUPON LIST HEADER
+    ========================================== -->
+
+    <section class="coupons-section">
+
+      <div class="coupons-section-header">
+
+        <div>
+          <p class="section-eyebrow">
+            COUPON MANAGEMENT
+          </p>
+
+          <h2>All Coupons</h2>
+        </div>
+
+        <button
+          type="button"
+          id="refreshCoupons"
+          class="refresh-coupons-btn"
+        >
+          ↻ Refresh
+        </button>
+
+      </div>
+
+
+      <!-- ==========================================
+           COUPONS CONTAINER
+      ========================================== -->
+
+      <div
+        id="couponsContainer"
+        class="coupons-container"
+      ></div>
+
+
+      <!-- EMPTY STATE -->
+
+      <div
+        id="couponsEmptyState"
+        class="coupons-empty-state"
+        style="display: none;"
+      >
+
+        <div class="empty-coupon-icon">
+          %
+        </div>
+
+        <h3>No Coupons Yet</h3>
+
+        <p>
+          Create your first Bella Seven coupon and
+          start offering exclusive discounts.
+        </p>
+
+        <button
+          type="button"
+          id="emptyCreateCouponBtn"
+          class="create-coupon-btn"
+        >
+          + Create Your First Coupon
+        </button>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- ==========================================
+       CREATE / EDIT COUPON MODAL
+  ========================================== -->
+
+  <div
+    id="couponModal"
+    class="coupon-modal"
+    style="display: none;"
+  >
+
+    <div class="coupon-modal-overlay"></div>
+
+    <div class="coupon-modal-box">
+
+      <div class="coupon-modal-header">
+
+        <div>
+          <p class="section-eyebrow">
+            BELLA SEVEN
+          </p>
+
+          <h2 id="couponModalTitle">
+            Create Coupon
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          id="closeCouponModal"
+          class="close-coupon-modal"
+        >
+          ×
+        </button>
+
+      </div>
+
+
+      <!-- COUPON FORM -->
+
+      <form id="couponForm">
+
+        <!-- COUPON CODE -->
+
+        <div class="coupon-form-group">
+
+          <label for="couponCode">
+            Coupon Code
+          </label>
+
+          <input
+            type="text"
+            id="couponCode"
+            placeholder="e.g. BELLA10"
+            autocomplete="off"
+            required
+          />
+
+          <small>
+            Customers will enter this code at checkout.
+          </small>
+
+        </div>
+
+
+        <!-- DISCOUNT TYPE -->
+
+        <div class="coupon-form-row">
+
+          <div class="coupon-form-group">
+
+            <label for="couponType">
+              Discount Type
+            </label>
+
+            <select id="couponType" required>
+
+              <option value="percent">
+                Percentage (%)
+              </option>
+
+              <option value="flat">
+                Flat Discount (₹)
+              </option>
+
+            </select>
+
+          </div>
+
+
+          <!-- DISCOUNT VALUE -->
+
+          <div class="coupon-form-group">
+
+            <label for="couponValue">
+              Discount Value
+            </label>
+
+            <input
+              type="number"
+              id="couponValue"
+              placeholder="10"
+              min="1"
+              step="0.01"
+              required
+            />
+
+          </div>
+
+        </div>
+
+
+        <!-- MINIMUM ORDER + EXPIRY -->
+
+        <div class="coupon-form-row">
+
+          <div class="coupon-form-group">
+
+            <label for="couponMinOrder">
+              Minimum Order
+            </label>
+
+            <input
+              type="number"
+              id="couponMinOrder"
+              placeholder="2500"
+              min="0"
+              step="0.01"
+            />
+
+            <small>
+              Set 0 if there is no minimum order.
+            </small>
+
+          </div>
+
+
+          <div class="coupon-form-group">
+
+            <label for="couponExpiry">
+              Expiry Date
+            </label>
+
+            <input
+              type="date"
+              id="couponExpiry"
+            />
+
+            <small>
+              Leave empty for no expiry.
+            </small>
+
+          </div>
+
+        </div>
+
+
+        <!-- ACTIVE STATUS -->
+
+        <div class="coupon-active-row">
+
+          <div>
+            <strong>Coupon Status</strong>
+
+            <p>
+              Allow customers to use this coupon.
+            </p>
+          </div>
+
+          <label class="coupon-switch">
+
+            <input
+              type="checkbox"
+              id="couponActive"
+              checked
+            />
+
+            <span class="coupon-slider"></span>
+
+          </label>
+
+        </div>
+
+
+        <!-- FORM ACTIONS -->
+
+        <div class="coupon-form-actions">
+
+          <button
+            type="button"
+            id="cancelCouponBtn"
+            class="cancel-coupon-btn"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            id="saveCouponBtn"
+            class="save-coupon-btn"
+          >
+            Save Coupon
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+
+  <!-- ==========================================
+       JAVASCRIPT
+  ========================================== -->
+
+  <script src="../js/offers-coupons.js?v=20261203a"></script>
+
+</body>
+</html>

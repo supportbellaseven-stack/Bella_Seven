@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Bella Seven Jewellery</title>
+
+    <!-- Google Font -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet"> -->
+
+    <link rel="stylesheet" href="css/global.css" />
+    <link rel="stylesheet" href="css/navbar.css?v=20261223b" />
+    <link rel="stylesheet" href="css/home.css?v=20261223b" />
+    <link rel="stylesheet" href="css/product.css?v=20261204e" />
+    <link rel="stylesheet" href="css/product-card.css?v=20261204f" />
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
+    />
+  </head>
+
+  <body>
+    <div id="toast"></div>
+
+    <nav class="navbar">
+      <div class="logo">
+        <img
+          src="images/logo/bella logo ( social media ).png"
+          class="logo-img"
+        />
+      </div>
+
+      <!-- ☰ BUTTON -->
+      <div class="menu-toggle" onclick="toggleMenu(event)">☰</div>
+
+      <!-- OVERLAY -->
+      <div id="overlay" onclick="closeMenu()"></div>
+
+      <!-- RIGHT SIDE: SEARCH ICON (EXPANDS ON CLICK) + PROFILE ICON -->
+      <div class="header-right-actions">
+        <div class="header-search-wrap" id="headerSearchWrap">
+          <div class="header-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input
+              type="text"
+              id="headerSearchInput"
+              placeholder="Search jewellery..."
+              autocomplete="off"
+            />
+            <button
+              type="button"
+              id="headerSearchClear"
+              class="header-search-clear"
+              aria-label="Clear search"
+            >
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            id="headerSearchToggle"
+            class="header-icon-btn"
+            aria-label="Search"
+            title="Search"
+          >
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
+
+          <div
+            class="header-search-dropdown"
+            id="headerSearchDropdown"
+          ></div>
+        </div>
+
+        <a
+          href="/pages/profile.html"
+          id="headerProfileBtn"
+          class="header-profile-btn"
+          title="My Profile"
+        >
+          <i class="fa-regular fa-user"></i>
+        </a>
+      </div>
+
+      <!-- SIDEBAR -->
+      <div class="sidebar" id="sidebar">
+        <span class="close-btn" onclick="closeMenu()">
+          <i class="fa-solid fa-xmark"></i>
+        </span>
+
+        <!-- LOGIN USER -->
+        <div id="authArea"></div>
+
+        <hr class="sidebar-divider" />
+
+        <a
+          href="#"
+          data-page="home"
+          onclick="
+            closeMenu();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          "
+        >
+          <i class="fa-solid fa-house"></i>
+          Home
+        </a>
+
+        <a href="/shop.html" data-page="shop">
+          <i class="fa-solid fa-store"></i>
+          Shop
+        </a>
+
+        <a href="/blogs.html" data-page="blogs">
+          <i class="fa-regular fa-newspaper"></i>
+          Blogs
+        </a>
+
+        <a href="#new-arrivals" onclick="closeMenu()">
+          <i class="fa-solid fa-sparkles"></i>
+          New Arrivals
+        </a>
+
+        <a href="#best-sellers" onclick="closeMenu()">
+          <i class="fa-solid fa-fire"></i>
+          Best Sellers
+        </a>
+
+        <a href="wishlist.html" data-page="wishlist">
+          <i class="fa-solid fa-heart"></i>
+          Wishlist
+          <span id="wishlistBadge" class="menu-badge">0</span>
+        </a>
+
+        <a href="cart.html" data-page="cart">
+          <i class="fa-solid fa-cart-shopping"></i>
+          Cart
+          <span id="cartBadge" class="menu-badge">0</span>
+        </a>
+
+        <a href="pages/my-orders.html" data-page="my orders">
+          <i class="fa-solid fa-box"></i>
+          My Orders
+        </a>
+
+        <a href="/pages/profile.html" data-page="my profile">
+          <i class="fa-solid fa-user"></i>
+          My Profile
+        </a>
+
+        <a href="contact.html" data-page="contact us">
+          <i class="fa-solid fa-phone"></i>
+          Contact Us
+        </a>
+
+        <a href="pages/about.html" data-page="about us">
+          <i class="fa-solid fa-circle-info"></i>
+          About Us
+        </a>
+
+        <hr class="sidebar-divider" />
+
+        <div id="authActionArea">
+          <a href="pages/login.html" data-page="login">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            Login
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ -->
+
+    <!-- ==========================================
+     BELLA SEVEN — HOMEPAGE OFFER BAR
+========================================== -->
+
+    <div id="homepageOfferBar" class="homepage-offer-bar" style="display: none">
+      <div class="homepage-offer-track">
+        <div id="homepageOfferContent" class="homepage-offer-content"></div>
+
+        <div
+          id="homepageOfferContentClone"
+          class="homepage-offer-content"
+          aria-hidden="true"
+        ></div>
+      </div>
+    </div>
+
+    <!-- OVERLAY -->
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-left">
+        <video
+          id="heroLeftVideo"
+          autoplay
+          muted
+          loop
+          playsinline
+          controlsList="nodownload"
+          disablePictureInPicture
+          oncontextmenu="return false;"
+        >
+          <source
+            id="heroLeftVideoSource"
+            src="/images/video/hero-video1.mp4"
+            type="video/mp4"
+          />
+        </video>
+      </div>
+
+      <div class="hero-right" id="heroRightBox">
+        <div class="hero-brand">
+          <span class="bella-text">BELLA</span>
+          <span class="seven-text">7</span>
+        </div>
+
+        <div class="hero-divider">
+          <span></span>
+
+          <div class="diamond"></div>
+
+          <span></span>
+        </div>
+
+        <h1 id="heroRightHeading">Timeless Elegance</h1>
+        <p id="heroRightSubtitle">Discover Jewellery that Defines You</p>
+        <button class="hero-btn" id="heroRightBtn" onclick="scrollToProducts()">
+          Shop Now
+        </button>
+      </div>
+    </section>
+
+    <!-- CATEGORIES (Loaded dynamically from /api/categories) -->
+    <section class="categories" id="categoriesContainer"></section>
+
+    <!-- ADMIN BANNER SLIDER (Above Best Sellers) -->
+    <section
+      class="promo-banner-section"
+      id="promoBannerSection"
+      style="display: none"
+    >
+      <div class="swiper promoBannerSwiper">
+        <div class="swiper-wrapper" id="promoBannerList"></div>
+        <div class="swiper-pagination"></div>
+      </div>
+    </section>
+
+    <section class="products" id="best-sellers">
+      <h2 class="section-title">Best Sellers</h2>
+
+      <div class="swiper bestSellerSwiper">
+        <div class="swiper-wrapper" id="bestSellerList"></div>
+
+        <div class="swiper-pagination"></div>
+      </div>
+    </section>
+
+    <section class="products" id="new-arrivals">
+      <h2 class="section-title">New Arrivals</h2>
+
+      <div class="swiper newArrivalSwiper">
+        <div class="swiper-wrapper" id="newArrivalList"></div>
+
+        <div class="swiper-pagination"></div>
+      </div>
+    </section>
+
+    <div id="dynamicGroupSections"></div>
+
+    <!-- FEATURED -->
+    <section class="luxury-banner">
+      <div class="luxury-overlay"></div>
+
+      <div class="luxury-content">
+        <span>LUXURY REDEFINED</span>
+
+        <h2>
+          Crafted For
+          <br />
+          Royalty
+        </h2>
+
+        <p>
+          Every Bella Seven creation is designed to reflect elegance, grace, and
+          timeless luxury.
+        </p>
+
+        <button onclick="scrollToProducts()">Explore Collection</button>
+      </div>
+    </section>
+
+    <!-- TRUST -->
+    <section class="trust">
+      <div>🚚 Free Shipping</div>
+      <div>🔄 Easy Returns</div>
+      <div>🔒 Secure Payment</div>
+      <div>💎 Premium Quality</div>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section class="products" id="products-section">
+      <h2 class="section-title">Our Collection</h2>
+      <button type="button" id="showAll" onclick="window.location.href='/shop.html'">All Products</button>
+      <div id="productList" class="product-grid"></div>
+    </section>
+
+    <script>
+      const user = JSON.parse(localStorage.getItem("user"));
+      const authArea = document.getElementById("authArea");
+      const authActionArea = document.getElementById("authActionArea");
+
+      // =========================
+      // USER / GUEST PROFILE
+      // =========================
+
+      if (authArea) {
+        if (user) {
+          authArea.innerHTML = `
+        <div class="user-profile">
+          <div class="user-avatar">
+            <i class="fa-solid fa-user"></i>
+          </div>
+
+          <div class="user-details">
+            <h3>${user.name || "Bella User"}</h3>
+            <p>${user.email || user.phone || ""}</p>
+          </div>
+        </div>
+      `;
+        } else {
+          authArea.innerHTML = `
+        <div class="guest-profile">
+          <div class="user-avatar">
+            <i class="fa-solid fa-user"></i>
+          </div>
+
+          <div class="user-details">
+            <h3>Guest</h3>
+            <p>Please Login</p>
+          </div>
+        </div>
+      `;
+        }
+      }
+
+      // =========================
+      // LOGIN / LOGOUT ACTION
+      // =========================
+
+      if (authActionArea) {
+        if (user) {
+          authActionArea.innerHTML = `
+        <a href="#" onclick="logout(); return false;">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          Logout
+        </a>
+      `;
+        } else {
+          authActionArea.innerHTML = `
+        <a href="pages/login.html" data-page="login">
+          <i class="fa-solid fa-right-to-bracket"></i>
+          Login
+        </a>
+      `;
+        }
+      }
+
+      // =========================
+      // LOGOUT
+      // =========================
+
+      function logout() {
+        localStorage.removeItem("user");
+        localStorage.removeItem("userToken");
+        window.location.reload();
+      }
+
+      // =========================
+      // SIDEBAR COUNTS
+      // =========================
+
+      function updateSidebarCounts() {
+        const cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+        const wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+
+        const cartBadge = document.getElementById("cartBadge");
+
+        const wishlistBadge = document.getElementById("wishlistBadge");
+
+        if (cartBadge) {
+          let total = 0;
+
+          cart.forEach((item) => {
+            total += item.qty || 1;
+          });
+
+          cartBadge.textContent = total;
+        }
+
+        if (wishlistBadge) {
+          wishlistBadge.textContent = wishlist.length;
+        }
+      }
+
+      // =========================
+      // ACTIVE MENU
+      // =========================
+
+      function setActiveMenu(page) {
+        document.querySelectorAll(".sidebar a").forEach((link) => {
+          link.classList.remove("active");
+        });
+
+        const active = document.querySelector(
+          `.sidebar a[data-page="${page}"]`,
+        );
+
+        if (active) {
+          active.classList.add("active");
+        }
+      }
+
+      updateSidebarCounts();
+
+      setActiveMenu("home");
+    </script>
+
+    <script src="js/product-card.js?v=20261204c"></script>
+    <script src="js/main.js?v=20261215d"></script>
+
+    <div class="floating-icons">
+      <!-- WhatsApp -->
+
+      <a
+        href="https://wa.me/919571779375?text=Hi%20Bella%20Seven%20I%20want%20to%20know%20about%20your%20jewellery%20collection"
+        target="_blank"
+        class="floating-btn whatsapp-btn"
+      >
+        <i class="fab fa-whatsapp"></i>
+      </a>
+
+      <!-- Wishlist -->
+
+      <a href="wishlist.html" class="floating-btn wishlist-btn">
+        <i class="far fa-heart"></i>
+        <span id="wishlistCount">0</span>
+      </a>
+
+      <!-- Cart -->
+
+      <a href="cart.html" class="floating-btn cart-floating-btn">
+        <i class="fas fa-shopping-cart"></i>
+
+        <span id="cartCount">0</span>
+      </a>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+    <!-- ===================================== -->
+    <!-- BELLA SEVEN - REELS / SHOP THE LOOK -->
+    <!-- ===================================== -->
+
+    <section class="reels-section" id="reelsSection" style="display: none">
+      <div class="reels-header">
+        <h2>Spotted &amp; Styled</h2>
+        <p>Iconic jewellery moments styled in real life</p>
+      </div>
+
+      <div class="reels-carousel-wrap">
+        <div class="swiper reelsSwiper">
+          <div class="swiper-wrapper" id="reelsList"></div>
+        </div>
+        <button
+          type="button"
+          class="reels-nav-btn reels-prev"
+          aria-label="Previous look"
+        >
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button
+          type="button"
+          class="reels-nav-btn reels-next"
+          aria-label="Next look"
+        >
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- REEL / SHOP THE LOOK MODAL -->
+    <div class="reel-modal-overlay" id="reelModalOverlay">
+      <div class="reel-modal-box" role="dialog" aria-modal="true">
+        <button
+          type="button"
+          class="reel-modal-close"
+          id="reelModalClose"
+          aria-label="Close"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div class="reel-modal-media-col">
+          <div class="swiper reelModalSwiper">
+            <div class="swiper-wrapper" id="reelModalSlides"></div>
+            <div class="swiper-pagination"></div>
+          </div>
+          <button
+            type="button"
+            class="reel-modal-arrow prev"
+            id="reelModalPrev"
+            aria-label="Previous slide"
+          >
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <button
+            type="button"
+            class="reel-modal-arrow next"
+            id="reelModalNext"
+            aria-label="Next slide"
+          >
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+
+        <div class="reel-modal-info-col">
+          <p class="reel-modal-eyebrow" id="reelModalEyebrow">SPOTTED ON</p>
+          <h3 class="reel-modal-title" id="reelModalTitle">Look Title</h3>
+
+          <a
+            id="reelModalInstaBtn"
+            class="reel-insta-pill"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            style="display: none"
+          >
+            <i class="fa-brands fa-instagram"></i> View Post on Instagram
+          </a>
+
+          <p class="reel-modal-products-heading">JEWELLERY IN THIS LOOK</p>
+          <div class="reel-modal-products" id="reelModalProducts"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- BELLA SEVEN - CUSTOMER SHOWCASE -->
+    <!-- Loaded dynamically from /api/showcase -->
+    <!-- ===================================== -->
+
+    <section
+      class="customer-showcase-section"
+      id="customerShowcaseSection"
+      style="display: none"
+    >
+      <h2 class="customer-showcase-title">Customer Showcase</h2>
+      <div class="customer-showcase-wrap">
+        <div class="customer-showcase-rail" id="customerShowcaseGrid"></div>
+      </div>
+    </section>
+
+    <div id="showcaseLightbox" class="showcase-lightbox" style="display: none">
+      <div class="showcase-lightbox-card">
+        <button
+          type="button"
+          id="showcaseLightboxClose"
+          class="showcase-lightbox-close"
+          aria-label="Close"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <img id="showcaseLightboxImg" src="" alt="Customer Showcase" />
+        <div class="showcase-lightbox-meta" id="showcaseLightboxMeta">
+          <p id="showcaseLightboxTitle"></p>
+          <a
+            id="showcaseLightboxLink"
+            href="#"
+            class="showcase-product-link"
+            style="display: none"
+          >
+            View Jewellery →
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- BELLA SEVEN - JOURNAL & BLOGS -->
+    <!-- Loaded dynamically from /api/blogs -->
+    <!-- ===================================== -->
+
+    <section class="blogs-section" id="blogsSection" style="display: none">
+      <div class="blogs-header">
+        <h2 class="blogs-title">Blogs</h2>
+        <a href="/blogs.html" class="blogs-all-link">All Blog</a>
+      </div>
+
+      <div class="blogs-wrap">
+        <button
+          type="button"
+          class="blogs-nav-btn prev"
+          id="blogsPrevBtn"
+          aria-label="Previous blogs"
+          style="display: none"
+        >
+          ←
+        </button>
+        <div class="blogs-rail" id="blogsGrid"></div>
+        <button
+          type="button"
+          class="blogs-nav-btn next"
+          id="blogsNextBtn"
+          aria-label="Next blogs"
+          style="display: none"
+        >
+          →
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================== -->
+    <!-- BELLA SEVEN - LUXURY SIZE GUIDE -->
+    <!-- Loaded dynamically from /api/size-guides -->
+    <!-- ===================================== -->
+
+    <section class="luxury-size-guide" id="luxurySizeGuideSection">
+      <div class="guide-header">
+        <span class="guide-tag">BELLA SEVEN</span>
+
+        <h2>Luxury Size Guide</h2>
+
+        <div class="guide-line">
+          <span></span>
+          ✦
+          <span></span>
+        </div>
+
+        <p>
+          Find your perfect jewellery fit with our elegant measurement guide.
+        </p>
+      </div>
+
+      <div class="guide-rail-wrap">
+        <button
+          type="button"
+          class="guide-nav-btn prev"
+          id="guidePrevBtn"
+          aria-label="Previous size guide"
+        >
+          ←
+        </button>
+        <div class="guide-grid" id="sizeGuideGrid"></div>
+        <button
+          type="button"
+          class="guide-nav-btn next"
+          id="guideNextBtn"
+          aria-label="Next size guide"
+        >
+          →
+        </button>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-top">
+        <!-- LEFT -->
+        <div class="footer-brand">
+          <h2>Bella Seven</h2>
+
+          <p>
+            Timeless luxury jewellery crafted for elegance, grace, and modern
+            royalty.
+          </p>
+
+          <div class="footer-socials">
+            <!-- <a href="https://instagram.com/bella_seven__">Instagram</a> -->
+
+            <a href="https://instagram.com/bella_seven__" target="_blank">
+              <i class="fab fa-instagram"></i>
+            </a>
+
+            <a href="https://pinterest.com/" target="_blank">
+              <i class="fab fa-pinterest-p"></i>
+            </a>
+            <a
+              href="https://wa.me/919571779375?text=Hi%20Bella%20Seven%20I%20want%20to%20know%20about%20your%20jewellery%20collection"
+              target="_blank"
+            >
+              <i class="fab fa-whatsapp"></i>
+            </a>
+
+            <a href="https://facebook.com/Bella Seven" target="_blank">
+              <i class="fa-brands fa-facebook-f"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- LINKS -->
+        <div class="footer-links">
+          <!-- <div class="footer-column">
+            <h3>Shop</h3>
+
+            <a href="#">Rings</a>
+            <a href="#">Necklaces</a>
+            <a href="#">Earrings</a>
+            <a href="#">Bracelets</a>
+          </div> -->
+
+          <div class="footer-column">
+            <h3>Support</h3>
+
+            <a href="contact.html">Contact Us</a>
+            <a href="pages/shipping.html">Shipping</a>
+            <a href="/pages/returns.html">Returns</a>
+            <a href="/pages/faq.html">FAQs</a>
+          </div>
+
+          <div class="footer-column">
+            <h3>Company</h3>
+
+            <a href="/blogs.html">Blogs</a>
+            <a href="/pages/about.html">About</a>
+            <a href="/pages/privacy-policy.html">Privacy Policy</a>
+            <a href="/pages/terms.html">Terms & Conditions</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- NEWSLETTER -->
+      <div class="footer-newsletter">
+        <h3>Join The Bella Seven World</h3>
+
+        <p>
+          Get exclusive launches, premium collections & luxury offers directly
+          to your inbox.
+        </p>
+
+        <div class="newsletter-box">
+          <input
+            type="email"
+            placeholder="Enter your email"
+            id="newsletterEmail"
+          />
+
+          <button onclick="subscribeNewsletter()">
+            Unlock Exclusive Access
+          </button>
+        </div>
+      </div>
+
+      <div class="footer-trust">
+        <span>✔ Secure Checkout</span>
+
+        <span>✔ Premium Craftsmanship</span>
+
+        <span>✔ Trusted Jewellery Brand</span>
+      </div>
+
+      <!-- BOTTOM -->
+      <div class="footer-bottom">
+        <p>© 2026 Bella Seven Jewellery | All Rights Reserved</p>
+      </div>
+    </footer>
+
+    <script src="/js/homepage-offer.js?v=20261223b"></script>
+    <script src="/js/header-actions.js?v=20261223b"></script>
+  </body>
+</html>
